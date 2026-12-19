@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ms" data-tema="buku">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pulanglah, hati</title>
+<meta name="description" content="Al-Quran dan ayat pendek sebagai bekalan harian.">
+<meta name="theme-color" content="#F5F2EB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="pulang">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Courier+Prime:wght@400;700&family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="gaya.css">
+<script>
+  // Pasang tema sebelum lukisan pertama supaya tiada kelipan warna.
+  try { const s = JSON.parse(localStorage.getItem('pulang') || '{}'); if (s.tema) document.documentElement.dataset.tema = s.tema; } catch {}
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="nama" aria-label="pulanglah, hati"><span id="taip" aria-hidden="true">pulanglah, hati</span><i id="kursor" aria-hidden="true"></i></h1>
+    <button class="ikon" id="bukaTetapan" data-label="Tetapan"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7 7 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.48-.41h-3.84a.5.5 0 0 0-.47.41l-.37 2.54a7 7 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.59.22L2.74 8.87a.5.5 0 0 0 .12.61l2.03 1.58a7 7 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7 7 0 0 0 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.5.5 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+  </header>
+
+  <nav class="tab" role="tablist">
+    <button role="tab" id="tabQuran" aria-controls="halQuran">Al-Quran</button>
+    <button role="tab" id="tabBekalan" aria-controls="halBekalan" data-teks="Bekalan"></button>
+  </nav>
+
+  <main>
+    <section id="halQuran" role="tabpanel" aria-labelledby="tabQuran">
+      <div class="alat">
+        <label class="cari"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5 15 15"/></svg><input id="cari" type="search" autocomplete="off" enterkeyhint="search" data-petunjuk="Cari surah, maksud atau nombor"></label>
+        <select id="qari" data-label="Qari"></select>
+      </div>
+      <p id="mesej" class="mesej" role="status"></p>
+      <ul id="senarai"></ul>
+    </section>
+
+    <section id="halBekalan" role="tabpanel" aria-labelledby="tabBekalan" hidden>
+      <div id="tempatKad"><canvas id="kad" role="img"></canvas></div>
+      <div class="bar">
+        <button class="ikon" id="sebelum" data-label="Ayat sebelum"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="ikon" id="seterus" data-label="Ayat seterusnya"><svg viewBox="0 0 24 24"><path class="g" d="M9 5l7 7-7 7"/></svg></button>
+        <span id="nota" role="status"></span>
+        <button class="ikon" id="bukaSusun" data-label="Susun ayat"><svg viewBox="0 0 24 24"><path class="g" d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+        <button class="ikon" id="bukaLatar" data-label="Tukar latar"><svg viewBox="0 0 24 24"><path class="g" d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.5 8.5h.01"/></svg></button>
+        <button class="ikon" id="bukaSimpan" data-label="Simpan atau kongsi"><svg viewBox="0 0 24 24"><path class="g" d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="pemain" hidden>
+    <input type="range" id="masa" min="0" max="1000" value="0" data-label="Kedudukan bacaan">
+    <div class="isi">
+      <button id="bukaBaca"><b id="pNama"></b><small id="pInfo" role="status"></small></button>
+      <button class="ikon" id="pSebelum" data-label="Ayat sebelum"><svg viewBox="0 0 24 24"><path d="M19 5v14L9 12zM5 5h2.5v14H5z"/></svg></button>
+      <button class="ikon besar" id="pJeda" data-label="Jeda / sambung"><svg viewBox="0 0 24 24"><path id="pJedaBentuk" d="M7 4l13 8-13 8z"/></svg></button>
+      <button class="ikon" id="pSeterus" data-label="Ayat seterusnya"><svg viewBox="0 0 24 24"><path d="M5 5v14l10-7zM16.5 5H19v14h-2.5z"/></svg></button>
+      <button class="ikon" id="pHenti" data-label="Henti"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="lapis" id="baca" hidden role="dialog" aria-labelledby="bNama">
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="bNama"></h2></div>
+    <div id="bIsi"></div>
+  </div>
+
+  <div class="lapis" id="susun" hidden role="dialog" aria-labelledby="sTajuk">
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="sTajuk" data-teks="Susun ayat"></h2></div>
+    <div class="isiLapis">
+      <label class="baris"><span data-teks="Tukar ayat setiap"></span><select id="tempoh"></select></label>
+      <p class="kecil" data-teks="Seret garisan untuk susun. Matikan suis jika tidak mahu ayat itu."></p>
+      <ul id="senaraiAyat"></ul>
+    </div>
+  </div>
+
+  <div class="lapis" id="tetapan" hidden role="dialog" aria-labelledby="tTajuk">
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="tTajuk" data-teks="Tetapan"></h2></div>
+    <div class="isiLapis">
+      <div class="kotak">
+        <label class="baris"><span data-teks="Bahasa"></span><select id="bahasa"><option value="ms">Melayu</option><option value="en">English</option><option value="id">Indonesia</option></select></label>
+        <label class="baris"><span data-teks="Tema"></span><select id="tema"><option value="buku" data-teks="Buku"></option><option value="gelap" data-teks="Gelap"></option></select></label>
+      </div>
+      <div class="kotak">
+        <label class="baris"><span><b data-teks="Auto main surah seterusnya"></b><small data-teks="Sambung sendiri bila surah tamat"></small></span><input type="checkbox" role="switch" data-suis="auto"></label>
+        <label class="baris"><span><b data-teks="Basmalah sebelum surah"></b><small data-teks="Kecuali At-Taubah"></small></span><input type="checkbox" role="switch" data-suis="basmalah"></label>
+        <label class="baris"><span><b data-teks="Papar terjemahan"></b><small data-teks="Di bawah setiap ayat"></small></span><input type="checkbox" role="switch" data-suis="terjemahan"></label>
+        <label class="baris"><span><b data-teks="Animasi nama"></b><small data-teks="Setiap kali app dibuka"></small></span><input type="checkbox" role="switch" data-suis="animasi"></label>
+      </div>
+      <div class="kotak" id="kotakPasang">
+        <div class="baris"><span><b data-teks="Letak di skrin utama"></b><small id="caraPasang"></small></span><button class="butang" id="pasang" hidden data-teks="Pasang"></button></div>
+      </div>
+      <p class="kecil" id="namaTer"></p>
+      <p class="kecil" data-teks="Audio, teks dan terjemahan: Quran Foundation (quran.com)"></p>
+      <p class="kredit" data-teks="Penyunting: nzwnnr"></p>
+    </div>
+  </div>
+
+  <dialog id="helaian"><h2 id="hTajuk"></h2><div id="hPilihan"></div></dialog>
+  <input type="file" id="gambar" accept="image/*" hidden>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
