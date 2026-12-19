@@ -114,6 +114,39 @@ input[role=switch]:checked { background: radial-gradient(circle at calc(100% - 1
 .tanpaTer .ayat em { display: none; }
 @media (hover: hover) { .ayat:hover { opacity: 1; } }
 
+#muka { flex: 1; min-height: 0; overflow: hidden auto; display: grid; place-items: safe center; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#kertas { grid-area: 1 / 1; padding: 6px 12px 8px; border: 1px solid var(--garis); outline: 1px solid var(--pemisah); outline-offset: -5px; background: var(--kad); }
+/* Lengkung lembut di sebelah jilid: muka ganjil di kanan buku, muka genap di kiri. */
+#kertas.ganjil { background-image: linear-gradient(to right, var(--sorot), transparent 9%); border-radius: 2px 10px 10px 2px; }
+#kertas.genap { background-image: linear-gradient(to left, var(--sorot), transparent 9%); border-radius: 10px 2px 2px 10px; }
+#kertas.memuat { opacity: .35; }
+.kepalaMuka { display: flex; justify-content: space-between; direction: rtl; height: 26px; padding: 0 4px; font: 13px/26px var(--arab); color: var(--kelabu); }
+.kakiMuka { height: 24px; text-align: center; font: 15px/24px var(--arab); color: var(--kelabu); }
+#bingkai { position: relative; display: grid; align-items: center; }
+.garis { display: flex; justify-content: space-between; align-items: center; direction: rtl; height: var(--tb); white-space: nowrap; line-height: 1; font-size: var(--fs); }
+.garis.tengah { justify-content: center; }
+.garis.basmalah { font-size: calc(var(--fs) * 1.4); }
+.kata { cursor: pointer; transition: color .25s; }
+.kata.aktif { color: var(--aksen-teks); }
+.tajukSurah { justify-content: center; }
+.tajukSurah span { display: grid; place-items: center; width: 100%; height: 84%; border: 1px solid var(--tulis); outline: 1px solid var(--garis); outline-offset: -4px; border-radius: 4px; background: var(--medan); font: calc(var(--fs) * .82)/1 var(--arab); }
+#penanda { position: absolute; z-index: 2; width: 48px; height: 48px; margin: -7px 0 0 -9px; padding: 3px 0 0 3px; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 3px #0006); transform-origin: 9px 7px; }
+#penanda svg { display: block; width: 32px; height: 32px; fill: var(--aksen-teks); stroke: var(--kad); stroke-width: 1.6; stroke-linejoin: round; }
+#penanda.seret { cursor: grabbing; transform: scale(1.15); }
+#penanda.denyut { animation: denyut .5s ease-out 2; }
+@keyframes denyut { 50% { transform: scale(1.5); } }
+#mukaNav { display: flex; align-items: center; justify-content: space-between; padding: 0 12px env(safe-area-inset-bottom); }
+#mInfo { font-size: 13px; color: var(--kelabu); text-align: center; }
+#baca .kepala h2 { flex: 1; }
+#baca #bTanda.ada svg { color: var(--aksen-teks); }
+#roti { position: absolute; left: 50%; bottom: 60px; z-index: 3; max-width: 88%; transform: translateX(-50%); padding: 10px 16px; border-radius: 12px; background: var(--aksen); color: var(--atas-aksen); font-size: 14px; text-align: center; transition: opacity .3s; }
+#roti:empty { opacity: 0; padding: 0; }
+#kadTanda { display: flex; align-items: center; gap: 14px; width: calc(100% - 40px); min-height: 60px; margin: 4px 20px 8px; padding: 8px 16px; border-radius: 14px; background: var(--kad); text-align: left; }
+#kadTanda svg { width: 24px; fill: var(--aksen-teks); flex: none; }
+#kadTanda b, #kadTanda small { display: block; }
+#hTeks { max-height: 40vh; overflow-y: auto; padding-bottom: 12px; font-style: italic; }
+#hTeks:empty { display: none; }
+
 #senaraiAyat li { display: flex; align-items: center; gap: 4px; min-height: 60px; margin: 0 -10px; padding: 4px 10px 4px 0; border-radius: 12px; }
 #senaraiAyat .pegang { display: grid; place-items: center; flex: none; width: 44px; height: 52px; cursor: grab; touch-action: none; color: var(--kelabu); }
 .pegang svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }

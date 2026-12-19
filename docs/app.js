@@ -1,6 +1,7 @@
 import { PETIKAN } from './ayat.js';
 import { KAMUS } from './kamus.js';
 import { TEMA, FON, lukisKad, gambarKad } from './kad.js';
+import { JUMLAH, angkaArab, muatMuka, lukisMuka } from './mushaf.js';
 
 const API = 'https://api.quran.com/api/v4';
 const TERJ = { ms: [39, 'Abdullah Muhammad Basmeih'], en: [20, 'Saheeh International'], id: [33, 'Kementerian Agama RI'] };
@@ -8,7 +9,7 @@ const $ = id => document.getElementById(id);
 const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
 
 // ---------- Tetapan ----------
-const S = { surah: 1, qari: 7, auto: true, bahasa: 'ms', basmalah: true, terjemahan: true, animasi: true, hal: 'quran', tema: 'buku', latar: 'kertas', susunan: [], mati: [], kini: '', tukar: 0, tempoh: 1440 };
+const S = { surah: 1, qari: 7, auto: true, bahasa: 'ms', basmalah: true, terjemahan: true, animasi: true, hal: 'quran', tema: 'buku', latar: 'kertas', susunan: [], mati: [], kini: '', tukar: 0, tempoh: 1440, paparan: 'mushaf', penanda: null };
 try { const x = JSON.parse(localStorage.getItem('pulang')); for (const k in S) if (x && typeof x[k] === typeof S[k]) S[k] = x[k]; } catch {}
 const simpan = () => { try { localStorage.setItem('pulang', JSON.stringify(S)); } catch {} };
 if (!TERJ[S.bahasa]) S.bahasa = 'ms';
@@ -45,14 +46,14 @@ async function muatSenarai() {
   try {
     const [a, b] = await Promise.all([ambil(`/chapters?language=${S.bahasa}`), ambil('/resources/chapter_reciters?language=en')]);
     if (id !== senaraiId) return;
-    surah = a.chapters.map(c => { const maksud = c.translated_name.name.trim(); return { no: c.id, nama: c.name_simple, arab: c.name_arabic, bil: c.verses_count, madinah: c.revelation_place.startsWith('mad'), maksud, kunci: ringkas(c.name_simple + ' ' + maksud) }; });
+    surah = a.chapters.map(c => { const maksud = c.translated_name.name.trim(); return { no: c.id, nama: c.name_simple, arab: c.name_arabic, bil: c.verses_count, hal: c.pages[0], madinah: c.revelation_place.startsWith('mad'), maksud, kunci: ringkas(c.name_simple + ' ' + maksud) }; });
     // 168 (ulangan kanak-kanak) dan 173 (salinan penstriman) tidak sesuai untuk paparan ayat.
     const qari = b.reciters.filter(q => q.id !== 168 && q.id !== 173).sort((x, y) => x.name.localeCompare(y.name));
     $('qari').replaceChildren(...qari.map(q => new Option(`${q.name.replace(/`/g, "'")} · ${q.style.name}`, q.id)));
     if (!qari.some(q => q.id === S.qari)) S.qari = qari[0].id;
     $('qari').value = S.qari;
     $('mesej').textContent = '';
-    paparSenarai(); if (P) paparPemain(); lukis();
+    paparSenarai(); if (P) paparPemain(); lukis(); paparKadTanda(); if (M.hal) tajukBacaan();
   } catch {
     if (id !== senaraiId || surah.length) return;
     const b = buat('button', '', k('Cuba lagi')); b.onclick = muatSenarai;
@@ -67,7 +68,7 @@ function paparSenarai() {
     const t = buat('span'); t.append(buat('b', '', s.nama), buat('small', '', `${s.maksud} · ${s.bil} ${k('ayat')}`));
     const ar = buat('i', '', s.arab); ar.lang = 'ar';
     b.append(buat('span', 'petak', s.no), t, ar); b.firstChild.style.flex = 'none';
-    b.onclick = () => P?.no === s.no && P.fasa !== 'gagal' ? buka('baca') : mainkan(s.no);
+    b.onclick = () => P?.no === s.no && P.fasa !== 'gagal' ? bukaBacaan() : mainkan(s.no);
     li.append(b); return li;
   }));
   tandaSurah();
@@ -87,7 +88,7 @@ const basmalah = {};
 async function mainkan(no, dari = 1, bukaBacaan = true) {
   const s = surah.find(x => x.no === no); if (!s) return;
   const p = P = { no, nama: s.nama, bil: s.bil, dari, fasa: 'memuat', ayat: [], i: -1, qari: S.qari };
-  audio.pause();
+  M.ikut = true; audio.pause();
   if (!dibuka) { dibuka = true; audio.src = SENYAP; audio.play().catch(() => {}); }
   S.surah = no; simpan(); tandaSurah(); paparPemain(); paparBacaan();
   if (bukaBacaan) buka('baca');
@@ -98,11 +99,12 @@ async function mainkan(no, dari = 1, bukaBacaan = true) {
     if (P !== p) return;
     if (b) { const x = b.audio_file.timestamps.find(t => t.verse_key === '1:1'); if (x) basmalah[p.qari] = { url: b.audio_file.audio_url, dari: x.timestamp_from, hingga: x.timestamp_to }; }
     // Teks dan masa dipadankan melalui nombor ayat, bukan turutan. Jika ada yang hilang, jangan teka.
+    const halaman2 = new Map(h.flatMap(x => x.verses).map(v => [v.verse_key, v.page_number]));
     const teks = new Map(h.flatMap(x => x.verses).map(v => [v.verse_key, huraiAyat(v)])), waktu = new Map(a.audio_file.timestamps.map(t => [t.verse_key, t]));
     for (let n = 1; n <= s.bil; n++) {
       const kunci = `${no}:${n}`, w = waktu.get(kunci), t = teks.get(kunci);
       if (!w || !t?.kata.length) throw Object.assign(new Error(), { mesej: 'Data ayat tidak lengkap untuk qari ini' });
-      p.ayat.push({ kunci, dari: w.timestamp_from, hingga: w.timestamp_to, mula: w.segments?.find(x => x.length >= 3)?.[1] ?? 0, ...t });
+      p.ayat.push({ kunci, dari: w.timestamp_from, hingga: w.timestamp_to, mula: w.segments?.find(x => x.length >= 3)?.[1] ?? 0, ...t, hal: halaman2.get(kunci) });
     }
     p.url = a.audio_file.audio_url; p.bas = perluBas ? basmalah[p.qari] : null;
     paparBacaan();
@@ -123,7 +125,7 @@ function mulaUtama() {
   mulaAudio(P.url, P.dari > 1 ? a.dari : a.mula >= 1500 ? a.mula - 80 : 0);
 }
 function gagal(mesej) { P.fasa = 'gagal'; P.mesej = mesej; audio.pause(); paparPemain(); paparBacaan(); }
-function henti() { P = null; audio.pause(); audio.removeAttribute('src'); audio.load(); tandaSurah(); paparPemain(); if (!$('baca').hidden) history.back(); }
+function henti() { P = null; audio.pause(); audio.removeAttribute('src'); audio.load(); tandaSurah(); paparPemain(); if (mushaf()) paparBacaan(); else if (!$('baca').hidden) history.back(); }
 function jeda() {
   if (!P) return;
   if (P.fasa === 'gagal') mainkan(P.no, P.dari, false);
@@ -131,6 +133,7 @@ function jeda() {
 }
 function keAyat(i) {
   if (!P?.ayat.length || P.fasa === 'gagal') return;
+  M.ikut = true;
   if (P.fasa === 'bas') { P.dari = i + 1; mulaUtama(); return; }
   audio.currentTime = P.ayat[i].dari / 1000 + .005; if (audio.paused) audio.play().catch(() => {}); detik();
 }
@@ -181,13 +184,19 @@ let menyeret = false;
 $('masa').oninput = () => { menyeret = true; $('masa').style.setProperty('--isi', $('masa').value / 10 + '%'); };
 $('masa').onchange = () => { menyeret = false; if (P?.fasa === 'utama' && audio.duration) { audio.currentTime = $('masa').value / 1000 * audio.duration; detik(); } };
 $('pJeda').onclick = jeda; $('pHenti').onclick = henti; $('pSebelum').onclick = () => gerakAyat(-1); $('pSeterus').onclick = () => gerakAyat(1);
-$('bukaBaca').onclick = () => { $('baca').hidden ? buka('baca') : history.back(); tandaAyat(true); };
+$('bukaBaca').onclick = () => { if ($('baca').hidden || (mushaf() && !M.ikut)) bukaBacaan(); else history.back(); };
 
 // ---------- Halaman bacaan ----------
 let sentuh = 0;
 for (const e of ['wheel', 'touchmove']) $('bIsi').addEventListener(e, () => { sentuh = Date.now(); }, { passive: true });
+const mushaf = () => S.paparan === 'mushaf';
+function bukaBacaan() { M.ikut = true; buka('baca'); mushaf() ? paparBacaan() : tandaAyat(true); }
 function paparBacaan() {
-  if (!P) return;
+  const m = mushaf() || !P;
+  $('muka').hidden = $('mukaNav').hidden = $('bTanda').hidden = !m; $('bIsi').hidden = m; $('bTukar').hidden = !P;
+  $('bTukar').title = k(m ? 'Paparan senarai ayat' : 'Paparan mushaf'); $('bTukar').setAttribute('aria-label', $('bTukar').title);
+  $('bTukarBentuk').setAttribute('d', m ? 'M4 6h16M4 12h16M4 18h10' : 'M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14');
+  if (m) { $('bIsi').replaceChildren(); if (P && M.ikut) ikutBacaan(); else tandaMuka(); return; }
   $('bNama').textContent = P.nama; $('bIsi').classList.toggle('tanpaTer', !S.terjemahan);
   if (P.fasa === 'gagal') { const b = buat('button', '', k('Cuba lagi')); b.onclick = jeda; const m = buat('p', 'mesej'); m.append(k(P.mesej), b); $('bIsi').replaceChildren(m); return; }
   if (!P.ayat.length) { $('bIsi').replaceChildren(buat('p', 'mesej', k('Memuatkan…'))); $('bIsi').scrollTop = 0; return; }
@@ -199,6 +208,7 @@ function paparBacaan() {
   $('bIsi').scrollTop = 0; tandaAyat(true);
 }
 function tandaAyat(terus = false) {
+  if (mushaf()) { if (M.ikut) ikutBacaan(); else tandaMuka(); return; }
   const semua = $('bIsi').children; if (!P || semua.length !== P.ayat.length) return;
   $('bIsi').querySelector('[aria-current]')?.removeAttribute('aria-current');
   const e = semua[P.i]; if (!e) return;
@@ -207,6 +217,139 @@ function tandaAyat(terus = false) {
   if (!terus && Date.now() - sentuh < 5000) return;
   const b = $('bIsi');
   b.scrollTo({ top: e.offsetTop - b.offsetTop - Math.max(8, (b.clientHeight - e.offsetHeight) / 2.6), behavior: terus ? 'auto' : 'smooth' });
+}
+
+// ---------- Halaman mushaf ----------
+const M = { surah: 0, hal: 0, id: 0, ikut: true, data: null };
+const namaSurah = no => surah.find(x => x.no === no)?.nama ?? '';
+function ikutBacaan() {
+  M.surah = P.no;
+  const n = P.ayat[Math.max(0, P.i < 0 ? P.dari - 1 : P.i)]?.hal ?? (P.dari === 1 ? surah.find(x => x.no === P.no)?.hal : 0);
+  if (n && n !== M.hal) bukaMuka(n); else tandaMuka();
+}
+function tajukBacaan() {
+  const d = M.data; if (!d || d.n !== M.hal) return;
+  $('bNama').textContent = namaSurah(d.semua.includes(M.surah) ? M.surah : d.surah);
+  $('mSurah').textContent = '\u0633\u0648\u0631\u0629 ' + (surah.find(x => x.no === d.surah)?.arab ?? ''); $('mJuz').textContent = '\u0627\u0644\u062c\u0632\u0621 ' + angkaArab(d.juz); $('mNombor').textContent = angkaArab(d.n);
+  $('mInfo').textContent = `${k('Halaman')} ${d.n} / ${JUMLAH} \u00b7 ${k('Juz')} ${d.juz}`;
+}
+async function bukaMuka(n, arah = 0) {
+  n = Math.max(1, Math.min(JUMLAH, n));
+  const id = ++M.id, kertas = $('kertas'); M.hal = n; $('mMesej').textContent = ''; $('penanda').hidden = true; kertas.classList.add('memuat');
+  try {
+    const d = await muatMuka(n); if (id !== M.id) return;
+    await lukisMuka($('barisan'), d, no => surah.find(x => x.no === no)?.arab ?? ''); if (id !== M.id) return;
+    M.data = d; kertas.hidden = false; kertas.className = n % 2 ? 'ganjil' : 'genap'; $('muka').scrollTop = 0;
+    tajukBacaan(); susunMuka(); tandaMuka(); letakPenanda();
+    if (arah && !matchMedia('(prefers-reduced-motion: reduce)').matches) kertas.animate([{ transform: `translateX(${-60 * arah}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
+    for (const x of [n + 1, n - 1]) if (x >= 1 && x <= JUMLAH) muatMuka(x).catch(() => {});
+  } catch {
+    if (id !== M.id) return;
+    M.data = null; kertas.hidden = true; $('bNama').textContent = P?.nama ?? ''; $('mInfo').textContent = `${k('Halaman')} ${n} / ${JUMLAH}`;
+    const b = buat('button', '', k('Cuba lagi')); b.onclick = () => bukaMuka(n);
+    $('mMesej').replaceChildren(k('Muka surat tidak dapat dimuatkan. Semak internet.'), b);
+  }
+}
+// Saiz tulisan ikut lebar skrin, jadi setiap baris sentiasa sama dengan mushaf cetak.
+function susunMuka() {
+  const d = M.data, r = $('muka').getBoundingClientRect(); if (!d || r.width < 50) return;
+  const lebar = Math.min(r.width - 12, 540) - 26, tinggi = Math.max(lebar * 1.5, Math.min(lebar * 1.85, r.height - 70)), tb = tinggi / 15;
+  $('kertas').style.setProperty('--fs', lebar / d.maks * .995 * (d.n < 3 ? .86 : 1) + 'px'); $('kertas').style.setProperty('--tb', tb + 'px');
+  $('barisan').style.width = lebar + 'px'; $('bingkai').style.height = tinggi + 'px';
+}
+function tandaMuka() {
+  const kunci = P?.ayat[P.i]?.kunci;
+  document.querySelectorAll('#barisan .kata').forEach(e => e.classList.toggle('aktif', e.dataset.k === kunci));
+  // Bacaan sampai ke muka yang sedang dilihat: ikut semula.
+  if (kunci && P.ayat[P.i].hal === M.hal) M.ikut = true;
+  tajukBacaan();
+}
+const selak = langkah => { const n = M.hal + langkah; if (n < 1 || n > JUMLAH) return; M.ikut = false; M.surah = 0; bukaMuka(n, langkah); };
+$('mSeterus').onclick = () => selak(1); $('mSebelum').onclick = () => selak(-1);
+new ResizeObserver(susunMuka).observe($('muka'));
+$('bTukar').onclick = () => { S.paparan = mushaf() ? 'senarai' : 'mushaf'; M.ikut = true; simpan(); paparBacaan(); };
+// Seperti buku sebenar: muka seterusnya berada di sebelah kiri, jadi leret ke kanan untuk menyelak.
+let leretMuka = null;
+$('muka').onpointerdown = e => { leretMuka = e.isPrimary ? [e.clientX, e.clientY] : null; };
+$('muka').onpointercancel = () => { leretMuka = null; };
+$('muka').onpointerup = e => {
+  if (!leretMuka) return;
+  const x = e.clientX - leretMuka[0], y = e.clientY - leretMuka[1]; leretMuka = null;
+  if (Math.abs(x) > 45 && Math.abs(x) > 1.6 * Math.abs(y)) selak(x > 0 ? 1 : -1);
+  else if (Math.hypot(x, y) < 9) { const w = e.target.closest?.('.kata'); if (w) pilihAyat(w); }
+};
+addEventListener('keydown', e => {
+  if ($('baca').hidden || $('muka').hidden || $('helaian').open || !$('tetapan').hidden || e.target.matches('input, select, #penanda')) return;
+  if (e.key === 'ArrowLeft') selak(1); else if (e.key === 'ArrowRight') selak(-1);
+});
+async function pilihAyat(w) {
+  const kunci = w.dataset.k, [no, n] = kunci.split(':').map(Number), kata = w.getBoundingClientRect(), b = $('barisan').getBoundingClientRect(), hal = M.hal;
+  helaian(`${namaSurah(no)} ${kunci}`, [
+    ['Main dari ayat ini', () => { if (P?.no === no && P.ayat.length && P.fasa !== 'gagal') keAyat(n - 1); else mainkan(no, n, false); }],
+    ['Letak penanda di sini', () => setPenanda(hal, (kata.left + kata.width / 2 - b.left) / b.width, (kata.top + kata.height * .55 - b.top) / b.height, kunci)],
+  ], '\u2026');
+  const tajuk = $('hTajuk').textContent;
+  try { const { verse } = await ambil(`/verses/by_key/${kunci}?translations=${TERJ[S.bahasa][0]}`); if ($('hTajuk').textContent === tajuk) $('hTeks').textContent = bersih(verse.translations[0].text); }
+  catch { if ($('hTajuk').textContent === tajuk) $('hTeks').textContent = ''; }
+}
+
+// ---------- Penanda ----------
+// Kedudukan disimpan sebagai pecahan muka surat, jadi ia kekal pada perkataan yang sama di mana-mana saiz skrin.
+{ const t = S.penanda; if (t && !(Number.isInteger(t.hal) && t.hal >= 1 && t.hal <= JUMLAH && Number.isFinite(t.x) && Number.isFinite(t.y) && /^\d+:\d+$/.test(t.kunci))) S.penanda = null; }
+let jamRoti = 0;
+function roti(teks) { $('roti').textContent = k(teks); clearTimeout(jamRoti); jamRoti = setTimeout(() => { $('roti').textContent = ''; }, 3000); }
+const infoTanda = () => `${namaAyat(S.penanda.kunci)} \u00b7 ${k('halaman')} ${S.penanda.hal}`;
+function paparKadTanda() { $('kadTanda').hidden = !S.penanda || !surah.length; if (S.penanda) $('kadTandaInfo').textContent = infoTanda(); $('bTanda').classList.toggle('ada', !!S.penanda); }
+function letakPenanda() {
+  const t = S.penanda, e = $('penanda'); e.hidden = !t || t.hal !== M.hal || M.data?.n !== M.hal; if (e.hidden) return;
+  const b = $('barisan'); e.style.left = t.x * b.offsetWidth + b.offsetLeft + 'px'; e.style.top = t.y * b.offsetHeight + b.offsetTop + 'px';
+  e.setAttribute('aria-label', `${k('Penanda: seret untuk alih')}. ${namaAyat(t.kunci)}`);
+}
+new ResizeObserver(letakPenanda).observe($('barisan'));
+function ayatDekat(x, y) {
+  const b = $('barisan').getBoundingClientRect(), px = b.left + x * b.width, py = b.top + y * b.height; let pilih = null, dekat = Infinity;
+  for (const w of document.querySelectorAll('#barisan .kata')) {
+    const r = w.parentElement.getBoundingClientRect(), q = w.getBoundingClientRect();
+    const j = Math.hypot(Math.max(q.left - px, 0, px - q.right), 3 * Math.max(r.top - py, 0, py - r.bottom)); if (j < dekat) { dekat = j; pilih = w.dataset.k; }
+  }
+  return pilih;
+}
+function setPenanda(hal, x, y, kunci) {
+  S.penanda = { hal, x, y, kunci }; simpan(); letakPenanda(); paparKadTanda();
+  navigator.storage?.persist?.().catch(() => {});
+}
+function denyut() { const e = $('penanda'); e.classList.remove('denyut'); void e.offsetWidth; e.classList.add('denyut'); }
+const tandaBaru = () => { setPenanda(M.hal, .5, .5, ayatDekat(.5, .5)); denyut(); roti('Seret penanda ke mana-mana'); };
+function bukaPenanda() { S.paparan = 'mushaf'; simpan(); M.ikut = false; M.surah = parseInt(S.penanda.kunci); buka('baca'); paparBacaan(); bukaMuka(S.penanda.hal).then(() => { $('penanda').scrollIntoView({ block: 'nearest' }); denyut(); }); }
+$('kadTanda').onclick = bukaPenanda;
+$('bTanda').onclick = () => {
+  if (M.data?.n !== M.hal) return;
+  if (!S.penanda) tandaBaru();
+  else if (S.penanda.hal === M.hal) { denyut(); roti('Seret penanda ke mana-mana'); }
+  else helaian('Penanda', [['Pergi ke penanda', bukaPenanda], ['Alihkan penanda ke halaman ini', tandaBaru]], infoTanda());
+};
+{
+  const e = $('penanda'); let a = null;
+  e.onpointerdown = v => { v.stopPropagation(); if (!v.isPrimary) return; e.setPointerCapture(v.pointerId); a = { x: v.clientX, y: v.clientY, l: e.offsetLeft + 9, t: e.offsetTop + 7, gerak: false }; };
+  const ke = (l, t) => { const b = $('barisan'), had = (n, m) => Math.max(0, Math.min(1, n / m)); return [had(l - b.offsetLeft, b.offsetWidth), had(t - b.offsetTop, b.offsetHeight)]; };
+  e.onpointermove = v => {
+    if (!a) return; const dx = v.clientX - a.x, dy = v.clientY - a.y;
+    if (!a.gerak && Math.hypot(dx, dy) < 4) return;
+    a.gerak = true; e.classList.add('seret'); e.classList.remove('denyut');
+    const [x, y] = ke(a.l + dx, a.t + dy); S.penanda.x = x; S.penanda.y = y; letakPenanda();
+  };
+  const lepas = v => {
+    v.stopPropagation(); if (!a) return; const g = a.gerak; a = null; e.classList.remove('seret');
+    if (g) { const { hal, x, y } = S.penanda; setPenanda(hal, x, y, ayatDekat(x, y)); }
+    else if (v.type === 'pointerup') menuTanda();
+  };
+  const menuTanda = () => helaian('Penanda', [['Buang penanda', () => { S.penanda = null; simpan(); letakPenanda(); paparKadTanda(); }]], infoTanda());
+  e.onpointerup = lepas; e.onpointercancel = lepas;
+  e.onkeydown = v => {
+    const g = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, -1 / 15], ArrowDown: [0, 1 / 15] }[v.key];
+    if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); menuTanda(); return; }
+    if (!g) return; v.preventDefault(); const { hal } = S.penanda, x = Math.max(0, Math.min(1, S.penanda.x + g[0])), y = Math.max(0, Math.min(1, S.penanda.y + g[1])); setPenanda(hal, x, y, ayatDekat(x, y));
+  };
 }
 
 // ---------- Bekalan: giliran ----------
@@ -300,8 +443,8 @@ setInterval(() => { if (!document.hidden) lukis(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { lukis(); detik(); } });
 
 // ---------- Helaian pilihan ----------
-function helaian(tajuk, pilihan) {
-  $('hTajuk').textContent = k(tajuk);
+function helaian(tajuk, pilihan, teks = '') {
+  $('hTajuk').textContent = k(tajuk); $('hTeks').textContent = teks;
   $('hPilihan').replaceChildren(...pilihan.map(([teks, f, dipilih]) => { const b = buat('button', '', k(teks)); if (dipilih != null) b.setAttribute('aria-pressed', dipilih); b.onclick = () => { $('helaian').close(); f(); }; return b; }));
   $('helaian').showModal();
 }
@@ -389,7 +532,7 @@ function paparBahasa() {
   $('cari').placeholder = k($('cari').dataset.petunjuk);
   $('tempoh').replaceChildren(...TEMPOH.map(([n, t]) => new Option(k(t), n))); $('tempoh').value = S.tempoh;
   $('namaTer').textContent = `${k('Terjemahan')}: ${TERJ[S.bahasa][1]}`;
-  paparPasang();
+  paparPasang(); paparBacaan(); paparKadTanda(); tajukBacaan();
 }
 function paparTema() {
   document.documentElement.dataset.tema = S.tema;

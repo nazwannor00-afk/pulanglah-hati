@@ -60,7 +60,24 @@ Sambung sendiri bila surah tamat|Continues when a surah ends|Lanjut sendiri saat
 Basmalah sebelum surah|Basmalah before each surah|Basmalah sebelum surah
 Kecuali At-Taubah|Except At-Tawbah|Kecuali At-Taubah
 Papar terjemahan|Show translation|Tampilkan terjemahan
-Di bawah setiap ayat|Below each verse|Di bawah setiap ayat
+Dalam paparan senarai ayat|In the verse list view|Dalam tampilan daftar ayat
+Penanda|Bookmark|Penanda
+Sambung dari penanda|Continue from bookmark|Lanjut dari penanda
+halaman|page|halaman
+Halaman|Page|Halaman
+Juz|Juz|Juz
+Halaman seterusnya|Next page|Halaman berikutnya
+Halaman sebelum|Previous page|Halaman sebelumnya
+Paparan senarai ayat|Verse list view|Tampilan daftar ayat
+Paparan mushaf|Mushaf view|Tampilan mushaf
+Muka surat tidak dapat dimuatkan. Semak internet.|Could not load the page. Check your internet.|Halaman tidak dapat dimuat. Periksa internet.
+Main dari ayat ini|Play from this verse|Putar dari ayat ini
+Letak penanda di sini|Put the bookmark here|Letakkan penanda di sini
+Pergi ke penanda|Go to the bookmark|Pergi ke penanda
+Alihkan penanda ke halaman ini|Move the bookmark to this page|Pindahkan penanda ke halaman ini
+Buang penanda|Remove the bookmark|Hapus penanda
+Seret penanda ke mana-mana|Drag the bookmark anywhere|Seret penanda ke mana saja
+Penanda: seret untuk alih|Bookmark: drag to move|Penanda: seret untuk memindahkan
 Animasi nama|Name animation|Animasi nama
 Setiap kali app dibuka|Each time the app opens|Setiap kali aplikasi dibuka
 Letak di skrin utama|Add to home screen|Tambahkan ke layar utama
@@ -70,6 +87,7 @@ Dalam Safari, tekan butang Kongsi, kemudian Add to Home Screen|In Safari, tap Sh
 Buka menu pelayar, kemudian pilih Add to Home screen atau Install|Open the browser menu, then choose Add to Home screen or Install|Buka menu browser, lalu pilih Add to Home screen atau Install
 Terjemahan|Translation|Terjemahan
 Audio, teks dan terjemahan: Quran Foundation (quran.com)|Audio, text and translation: Quran Foundation (quran.com)|Audio, teks dan terjemahan: Quran Foundation (quran.com)
+Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com|Mushaf: layout and fonts by King Fahd Complex, via quran.com|Mushaf: tata letak dan font King Fahd Complex, melalui quran.com
 Penyunting: nzwnnr|Edited by nzwnnr|Penyunting: nzwnnr
 `;
 export const KAMUS = new Map(BARIS.trim().split('\n').map(b => { const [ms, en, id] = b.split('|'); return [ms, { ms, en, id }]; }));

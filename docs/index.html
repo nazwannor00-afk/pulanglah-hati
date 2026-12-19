@@ -39,6 +39,7 @@
         <label class="cari"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5 15 15"/></svg><input id="cari" type="search" autocomplete="off" enterkeyhint="search" data-petunjuk="Cari surah, maksud atau nombor"></label>
         <select id="qari" data-label="Qari"></select>
       </div>
+      <button id="kadTanda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15.5 11.2-6.9 1.1 3.9 7-3.1 1.6-3.8-7.1L4 20.6z"/></svg><span><b data-teks="Sambung dari penanda"></b><small id="kadTandaInfo"></small></span></button>
       <p id="mesej" class="mesej" role="status"></p>
       <ul id="senarai"></ul>
     </section>
@@ -68,8 +69,22 @@
   </div>
 
   <div class="lapis" id="baca" hidden role="dialog" aria-labelledby="bNama">
-    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="bNama"></h2></div>
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="bNama"></h2><button class="ikon" id="bTanda" data-label="Penanda"><svg viewBox="0 0 24 24"><path d="M4 2l15.5 11.2-6.9 1.1 3.9 7-3.1 1.6-3.8-7.1L4 20.6z"/></svg></button><button class="ikon" id="bTukar"><svg viewBox="0 0 24 24"><path class="g" id="bTukarBentuk" d=""/></svg></button></div>
     <div id="bIsi"></div>
+    <div id="muka">
+      <div id="kertas" tabindex="-1">
+        <div class="kepalaMuka" aria-hidden="true"><span id="mSurah"></span><span id="mJuz"></span></div>
+        <div id="bingkai"><div id="barisan" aria-hidden="true"></div><button id="penanda" hidden><svg viewBox="0 0 24 24"><path d="M4 2l15.5 11.2-6.9 1.1 3.9 7-3.1 1.6-3.8-7.1L4 20.6z"/></svg></button></div>
+        <div class="kakiMuka" aria-hidden="true"><span id="mNombor"></span></div>
+      </div>
+      <p id="mMesej" class="mesej" role="status"></p>
+    </div>
+    <div id="mukaNav">
+      <button class="ikon" id="mSeterus" data-label="Halaman seterusnya"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="mInfo" role="status"></span>
+      <button class="ikon" id="mSebelum" data-label="Halaman sebelum"><svg viewBox="0 0 24 24"><path class="g" d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div id="roti" role="status"></div>
   </div>
 
   <div class="lapis" id="susun" hidden role="dialog" aria-labelledby="sTajuk">
@@ -91,7 +106,7 @@
       <div class="kotak">
         <label class="baris"><span><b data-teks="Auto main surah seterusnya"></b><small data-teks="Sambung sendiri bila surah tamat"></small></span><input type="checkbox" role="switch" data-suis="auto"></label>
         <label class="baris"><span><b data-teks="Basmalah sebelum surah"></b><small data-teks="Kecuali At-Taubah"></small></span><input type="checkbox" role="switch" data-suis="basmalah"></label>
-        <label class="baris"><span><b data-teks="Papar terjemahan"></b><small data-teks="Di bawah setiap ayat"></small></span><input type="checkbox" role="switch" data-suis="terjemahan"></label>
+        <label class="baris"><span><b data-teks="Papar terjemahan"></b><small data-teks="Dalam paparan senarai ayat"></small></span><input type="checkbox" role="switch" data-suis="terjemahan"></label>
         <label class="baris"><span><b data-teks="Animasi nama"></b><small data-teks="Setiap kali app dibuka"></small></span><input type="checkbox" role="switch" data-suis="animasi"></label>
       </div>
       <div class="kotak" id="kotakPasang">
@@ -99,11 +114,12 @@
       </div>
       <p class="kecil" id="namaTer"></p>
       <p class="kecil" data-teks="Audio, teks dan terjemahan: Quran Foundation (quran.com)"></p>
+      <p class="kecil" data-teks="Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com"></p>
       <p class="kredit" data-teks="Penyunting: nzwnnr"></p>
     </div>
   </div>
 
-  <dialog id="helaian"><h2 id="hTajuk"></h2><div id="hPilihan"></div></dialog>
+  <dialog id="helaian"><h2 id="hTajuk"></h2><p id="hTeks"></p><div id="hPilihan"></div></dialog>
   <input type="file" id="gambar" accept="image/*" hidden>
 </div>
 <script type="module" src="app.js"></script>
