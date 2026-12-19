@@ -167,7 +167,7 @@ const namaQari = () => $('qari').selectedOptions[0]?.textContent.split(' · ')[0
 function paparPemain() {
   $('pemain').hidden = !P;
   $('app').style.setProperty('--pemain', P ? $('pemain').offsetHeight + 'px' : '0px');
-  if (!P) { if ('mediaSession' in navigator) navigator.mediaSession.metadata = null; return; }
+  if (!P) { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } return; }
   const s = surah.find(x => x.no === P.no); if (s) P.nama = s.nama;
   const tunggu = P.fasa !== 'memuat' && P.fasa !== 'gagal' && audio.paused;
   $('pNama').textContent = P.nama;
@@ -576,11 +576,33 @@ function paparPasang() {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); mintaPasang = e; paparPasang(); });
 $('pasang').onclick = () => { mintaPasang?.prompt(); mintaPasang = null; paparPasang(); };
 
+// ---------- Senja: burung ikon terbang pulang ke matahari sebelum nama ditaip ----------
+function mulaSenja(x, y) {
+  const e = $('senja'), lembut = 'cubic-bezier(.22,.7,.3,1)';
+  e.style.left = x + 'px'; e.style.top = y + 'px'; e.hidden = false;
+  const gerak = [
+    e.querySelector('div').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-out', fill: 'both' }),
+    e.querySelector('i').animate([{ transform: 'translateY(12px)' }, { transform: 'none' }], { duration: 1000, easing: lembut, fill: 'both' }),
+    e.querySelector('svg').animate([{ opacity: 0, transform: 'translate(-120px, 18px) rotate(-12deg)' }, { opacity: 1, offset: .25 }, { opacity: 1, transform: 'none' }], { duration: 1000, easing: lembut, fill: 'both' }),
+    e.querySelector('path').animate([[0, 1], [.18, .5], [.41, 1.12], [.66, .72], [1, 1]].map(([offset, s]) => ({ offset, transform: `scaleY(${s})`, easing: 'ease-in-out' })), { duration: 1000, fill: 'both' }),
+  ];
+  e.querySelector('path').style.transformOrigin = '113px 92.5px';
+  const tamat = terus => {
+    const habis = () => { e.hidden = true; gerak.forEach(g => g.cancel()); };
+    if (terus) habis(); else e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished.then(a => { habis(); a.cancel(); });
+  };
+  tamat.siap = Promise.all(gerak.map(g => g.finished)).catch(() => {});
+  return tamat;
+}
+
+// Rentak tidak sekata seperti orang menaip.
+const rentak = i => 62 + (i * 37) % 46;
+
 // ---------- Intro: nama ditaip di tengah, kemudian naik menjadi tajuk ----------
 async function intro() {
   const NAMA = 'pulanglah, hati', n = $('nama'), akar = document.documentElement;
   if (!S.animasi || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  akar.classList.add('intro');
+  akar.classList.add('intro'); n.style.visibility = 'hidden';
   await Promise.race([document.fonts.load('700 25px "Courier Prime"').catch(() => {}), new Promise(r => setTimeout(r, 700))]);
   const r = n.getBoundingClientRect(), a = $('app').getBoundingClientRect(), s = Math.min(1.2, (a.width - 32) / r.width);
   n.style.transform = `translate(${a.left + (a.width - r.width * s) / 2 - r.left}px, ${a.height * .42 - r.top - r.height / 2}px) scale(${s})`;
@@ -588,16 +610,51 @@ async function intro() {
   const lompat = () => { langkau = true; bangun?.(); };
   addEventListener('pointerdown', lompat, { once: true }); addEventListener('keydown', lompat, { once: true });
   const tidur = ms => langkau ? null : new Promise(ya => { bangun = ya; setTimeout(ya, ms); });
-  $('kursor').style.visibility = 'visible';
+  const tamatSenja = mulaSenja(a.left + a.width / 2, a.height * .42 - 62);
   const tulis = i => { $('taip').textContent = NAMA.slice(0, i); $('kursor').style.left = huruf * (i + .12) + 'px'; };
-  tulis(0); await tidur(300);
-  for (let i = 1; i <= NAMA.length && !langkau; i++) { tulis(i); await tidur(62 + (i * 37) % 46 + (NAMA[i - 1] === ',' ? 380 : 0)); }
+  tulis(0); n.style.visibility = '';
+  // Logo siap dahulu, kemudian barulah kursor dan nama.
+  await Promise.race([tamatSenja.siap, tidur(2000)]); await tidur(120); $('kursor').style.visibility = 'visible'; await tidur(120);
+  for (let i = 1; i <= NAMA.length && !langkau; i++) { tulis(i); await tidur(rentak(i) + (NAMA[i - 1] === ',' ? 380 : 0)); }
   tulis(NAMA.length); await tidur(350);
-  $('kursor').style.visibility = 'hidden';
+  $('kursor').style.visibility = 'hidden'; tamatSenja(langkau);
   removeEventListener('pointerdown', lompat); removeEventListener('keydown', lompat);
   n.style.transition = langkau ? '' : 'transform .6s cubic-bezier(.65,0,.35,1)'; n.style.transform = ''; akar.classList.remove('intro');
   setTimeout(() => { n.style.transition = ''; }, 700);
 }
+
+// ---------- Keluar: semuanya pudar, satu ungkapan ditaip, kemudian cuba tutup ----------
+let langkauKeluar = null;
+async function keluar() {
+  const app = $('app'), tamat = $('tamat'), UNGKAPAN = 'untuk Tuhan.'; // ungkapan tetap; tidak diterjemah
+  if (app.inert) return;
+  app.inert = true; henti();
+  let langkau = !S.animasi || matchMedia('(prefers-reduced-motion: reduce)').matches, bangun;
+  langkauKeluar = () => { langkau = true; bangun?.(); };
+  const tidur = ms => langkau ? null : new Promise(ya => { bangun = ya; setTimeout(ya, ms); });
+  const tulis = i => { $('uTaip').textContent = UNGKAPAN.slice(0, i); $('uBelum').textContent = UNGKAPAN.slice(i); };
+  const pudar = langkau ? null : app.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-out', fill: 'forwards' });
+  await tidur(230);
+  tulis(0); tamat.hidden = false; pudar?.cancel();
+  if (history.state?.lapis) history.back();
+  tutupAtas();
+  await tidur(120);
+  for (let i = 1; i <= UNGKAPAN.length && !langkau; i++) { tulis(i); await tidur(rentak(i)); }
+  tulis(UNGKAPAN.length); await tidur(500);
+  langkauKeluar = null; tamat.classList.add('siap'); $('bukaSemula').focus({ preventScroll: true });
+  // Kebanyakan pelayar menolak penutupan ini; skrin akhir kekal sehingga diketik.
+  window.close();
+}
+function bukaSemula() {
+  if (langkauKeluar) { langkauKeluar(); return; }
+  $('tamat').hidden = true; $('tamat').classList.remove('siap'); $('app').inert = false;
+  $('bukaTetapan').focus({ preventScroll: true });
+}
+$('keluar').onclick = keluar; $('bukaSemula').onclick = bukaSemula;
+addEventListener('keydown', e => {
+  if (!$('app').inert || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) bukaSemula();
+}, true);
 
 paparTema(); paparBahasa(); paparHalaman(S.hal); muatSenarai(); intro();
 // Kanvas tidak menunggu fon sendiri; lukis semula selepas fon sedia.

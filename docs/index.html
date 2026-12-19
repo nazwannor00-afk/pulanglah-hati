@@ -22,6 +22,7 @@
 </script>
 </head>
 <body>
+<div id="senja" hidden aria-hidden="true"><div><i></i></div><svg viewBox="15 38 196 101"><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg></div>
 <div id="app">
   <header>
     <h1 id="nama" aria-label="pulanglah, hati"><span id="taip" aria-hidden="true">pulanglah, hati</span><i id="kursor" aria-hidden="true"></i></h1>
@@ -112,6 +113,7 @@
       <div class="kotak" id="kotakPasang">
         <div class="baris"><span><b data-teks="Letak di skrin utama"></b><small id="caraPasang"></small></span><button class="butang" id="pasang" hidden data-teks="Pasang"></button></div>
       </div>
+      <button class="kotak" id="keluar" data-teks="Keluar"></button>
       <p class="kecil" id="namaTer"></p>
       <p class="kecil" data-teks="Audio, teks dan terjemahan: Quran Foundation (quran.com)"></p>
       <p class="kecil" data-teks="Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com"></p>
@@ -122,6 +124,7 @@
   <dialog id="helaian"><h2 id="hTajuk"></h2><p id="hTeks"></p><div id="hPilihan"></div></dialog>
   <input type="file" id="gambar" accept="image/*" hidden>
 </div>
+<div id="tamat" hidden><button id="bukaSemula"><span id="ungkapan" lang="ms"><span id="uTaip"></span><i id="uKursor"></i><span id="uBelum"></span></span><small data-teks="Ketik untuk buka semula"></small></button></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

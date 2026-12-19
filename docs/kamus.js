@@ -80,6 +80,8 @@ Seret penanda ke mana-mana|Drag the bookmark anywhere|Seret penanda ke mana saja
 Penanda: seret untuk alih|Bookmark: drag to move|Penanda: seret untuk memindahkan
 Animasi nama|Name animation|Animasi nama
 Setiap kali app dibuka|Each time the app opens|Setiap kali aplikasi dibuka
+Keluar|Exit|Keluar
+Ketik untuk buka semula|Tap to open again|Ketuk untuk membuka lagi
 Letak di skrin utama|Add to home screen|Tambahkan ke layar utama
 Pasang|Install|Pasang
 Dibuka macam app biasa, tanpa bar pelayar|Opens like a normal app, without the browser bar|Terbuka seperti aplikasi biasa, tanpa bilah browser
