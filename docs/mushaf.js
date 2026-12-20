@@ -56,10 +56,21 @@ export function muatMuka(n) {
 }
 
 const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
+// Ruang atas dan bawah fon Arab tidak sama, jadi tajuk diletak di tengah mengikut bentuk huruf sebenar (unit em).
+const FON_TAJUK = "'Amiri Quran', 'Noto Naskh Arabic', 'Geeza Pro', serif";
+function tajukSurah(teks) {
+  const e = buat('div', 'garis tajukSurah'), s = buat('span'), i = buat('i', '', teks);
+  kanvas.font = `100px ${FON_TAJUK}`;
+  const m = kanvas.measureText(teks), atas = m.actualBoundingBoxAscent, bawah = m.actualBoundingBoxDescent;
+  i.style.setProperty('--tinggi', (atas + bawah) / 100);
+  i.style.setProperty('--alih', ((atas - bawah) - (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent)) / 200 + 'em');
+  s.append(i); e.append(s); return e;
+}
 export async function lukisMuka(bekas, d, namaArab) {
+  if (d.baris.some(b => b.jenis === 'surah')) await Promise.race([document.fonts.load("100px 'Amiri Quran'", '\u0633').catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
   const basmalah = d.baris.some(b => b.jenis === 'basmalah') ? (await muatMuka(1)).baris.flatMap(b => b.kata ?? []).filter(w => w.k === '1:1').slice(0, 4) : [];
   bekas.replaceChildren(...d.baris.map(b => {
-    if (b.jenis === 'surah') { const e = buat('div', 'garis tajukSurah'); e.append(buat('span', '', '\u0633\u064f\u0648\u0631\u064e\u0629\u064f ' + namaArab(b.no))); return e; }
+    if (b.jenis === 'surah') return tajukSurah('\u0633\u064f\u0648\u0631\u064e\u0629\u064f ' + namaArab(b.no));
     const e = buat('div', b.kata ? 'garis' : 'garis basmalah'), kata = b.kata ?? basmalah;
     e.style.fontFamily = 'qcf' + (b.kata ? d.n : 1);
     // Baris penuh dijajarkan ke kedua-dua tepi; baris pendek diletak di tengah seperti dalam mushaf.

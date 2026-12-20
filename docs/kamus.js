@@ -78,6 +78,7 @@ Warna|Colour|Warna
 Mula di surah|Start at surah|Mulai di surah
 Boleh diseret kemudian|You can drag it later|Bisa diseret nanti
 Simpan|Save|Simpan
+Pilih bentuk|Choose a shape|Pilih bentuk
 Kursor|Cursor|Kursor
 Jari|Finger|Jari
 Reben|Ribbon|Pita

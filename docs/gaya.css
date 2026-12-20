@@ -131,13 +131,21 @@ input[role=switch]:checked { background: radial-gradient(circle at calc(100% - 1
 .kata { cursor: pointer; transition: color .25s; }
 .kata.aktif { color: var(--aksen-teks); }
 .tajukSurah { justify-content: center; }
-.tajukSurah span { display: grid; place-items: center; width: 100%; height: 84%; border: 1px solid var(--tulis); outline: 1px solid var(--garis); outline-offset: -4px; border-radius: 4px; background: var(--medan); font: calc(var(--fs) * .82)/1 var(--arab); }
+.tajukSurah span { display: grid; place-items: center; width: 100%; height: 84%; border: 1px solid var(--tulis); outline: 1px solid var(--garis); outline-offset: -4px; border-radius: 4px; background: var(--medan); }
+.tajukSurah i { font: min(var(--fs) * .95, var(--tb) * .6 / var(--tinggi))/1 var(--arab); transform: translateY(var(--alih)); }
 .ikonTanda { display: block; flex: none; width: 32px; height: 32px; overflow: visible; stroke: var(--kad); stroke-width: 1.6; stroke-linejoin: round; paint-order: stroke; }
 /* Hujung bentuk (--hx, --hy) tepat pada titik penanda. */
 .penanda { position: absolute; z-index: 2; width: 44px; height: 44px; margin: calc(-1 * var(--hy)) 0 0 calc(-1 * var(--hx)); padding: 3px 0 0 3px; cursor: grab; touch-action: none; filter: drop-shadow(0 2px 3px #0006); transform-origin: var(--hx) var(--hy); }
 .penanda.seret { z-index: 3; cursor: grabbing; transform: scale(1.15); }
 .penanda.denyut { animation: denyut .5s ease-out 2; }
 @keyframes denyut { 50% { transform: scale(1.5); } }
+#bTanda, .penanda { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#cepat { position: absolute; z-index: 5; width: 272px; padding: 12px; border: 1px solid var(--garis); border-radius: 16px; background: var(--kad); box-shadow: 0 8px 28px #0004; animation: masuk .16s ease-out; }
+#cepat > b { display: block; padding: 0 4px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+#cepat div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+#cepat button { display: grid; place-items: center; height: 46px; border: 2px solid transparent; border-radius: 12px; }
+#cepat .ikonTanda { width: 28px; height: 28px; }
+#cepat [aria-pressed=true] { border-color: var(--tulis); background: var(--medan); }
 #mukaNav { display: flex; align-items: center; justify-content: space-between; padding: 0 12px env(safe-area-inset-bottom); }
 #mInfo { font-size: 13px; color: var(--kelabu); text-align: center; }
 #baca .kepala h2 { flex: 1; }

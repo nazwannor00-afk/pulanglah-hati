@@ -236,7 +236,7 @@ function tajukBacaan() {
 }
 async function bukaMuka(n, arah = 0) {
   n = Math.max(1, Math.min(JUMLAH, n));
-  const id = ++M.id, kertas = $('kertas'); M.hal = n; $('mMesej').textContent = ''; document.querySelectorAll('.penanda').forEach(e => e.remove()); kertas.classList.add('memuat');
+  tutupCepat(); const id = ++M.id, kertas = $('kertas'); M.hal = n; $('mMesej').textContent = ''; document.querySelectorAll('.penanda').forEach(e => e.remove()); kertas.classList.add('memuat');
   try {
     const d = await muatMuka(n); if (id !== M.id) return;
     await lukisMuka($('barisan'), d, no => surah.find(x => x.no === no)?.arab ?? ''); if (id !== M.id) return;
@@ -311,9 +311,15 @@ function roti(teks) { $('roti').textContent = k(teks); clearTimeout(jamRoti); ja
 const namaTanda = t => t.nama || k('Penanda saya');
 const infoTanda = t => `${namaAyat(t.kunci)} \u00b7 ${k('halaman')} ${t.hal}`;
 const barisTanda = t => { const s = buat('span'); s.append(buat('b', '', namaTanda(t)), buat('small', '', infoTanda(t))); return [ikonTanda(t), s]; };
+const terkini = senarai => senarai.reduce((a, t) => !a || t.masa > a.masa ? t : a, null);
+// Penanda yang diwakili ikon di atas mushaf: yang ada di halaman ini dahulu, kemudian yang terakhir digunakan.
+const tandaAktif = () => terkini(S.tanda.filter(t => t.hal === M.hal)) ?? terkini(S.tanda);
 function paparTanda() {
+  const aktif = tandaAktif(), ikonAtas = ikonTanda(aktif ?? { bentuk: 'kursor', warna: 'asal' });
+  if (aktif?.hal !== M.hal) ikonAtas.style.fill = '';
+  $('bTanda').replaceChildren(ikonAtas);
   // Halaman Al-Quran menunjukkan penanda yang terakhir digunakan sahaja.
-  const akhir = S.tanda.reduce((a, t) => !a || t.masa > a.masa ? t : a, null);
+  const akhir = terkini(S.tanda);
   $('kadTanda').hidden = !akhir || !surah.length; $('bTanda').classList.toggle('ada', S.tanda.some(t => t.hal === M.hal));
   if (akhir) { const [ikon, s] = barisTanda(akhir); s.lastChild.textContent = `${namaTanda(akhir)} \u00b7 ${infoTanda(akhir)}`; s.firstChild.textContent = k('Sambung dari penanda'); $('kadTanda').replaceChildren(ikon, s); $('kadTanda').onclick = () => bukaPenanda(akhir); }
   $('tandaKosong').hidden = S.tanda.length > 0;
@@ -376,24 +382,62 @@ $('bTanda').onclick = () => {
     else helaianTanda(t, [['Pergi ke penanda', () => bukaPenanda(t)], ['Alihkan penanda ke halaman ini', () => letakDi(t, tempat)]]);
   });
 };
+// ---------- Tekan lama: tukar bentuk penanda terus ----------
+const TAHAN = 450;
+const tutupCepat = () => { $('cepat').hidden = true; };
+function bukaCepat(sauh, t, tempat) {
+  const c = $('cepat'), isi = buat('div');
+  isi.append(...Object.entries(BENTUK).map(([id, x]) => {
+    const b = buat('button'); b.append(ikonTanda({ bentuk: id, warna: t?.warna ?? 'asal' })); b.title = k(x.nama); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', t?.bentuk === id);
+    b.onclick = () => {
+      tutupCepat();
+      if (t) { t.bentuk = id; t.masa = Date.now(); segarTanda(); }
+      else { t = { id: idBaru(), nama: '', bentuk: id, warna: 'asal', ...tempat, masa: Date.now() }; S.tanda.push(t); segarTanda(); roti('Seret penanda ke mana-mana'); }
+      denyut(t);
+    };
+    return b;
+  }));
+  const tajuk = buat('b', '', t ? namaTanda(t) : k('Pilih bentuk')); c.setAttribute('aria-label', tajuk.textContent);
+  c.replaceChildren(tajuk, isi); c.hidden = false;
+  // Di bawah ikon; naik ke atas jika tidak muat.
+  const r = sauh.getBoundingClientRect(), l = $('baca').getBoundingClientRect(), bawah = r.bottom - l.top + 4;
+  c.style.left = Math.max(8, Math.min(l.width - c.offsetWidth - 8, r.left + r.width / 2 - l.left - c.offsetWidth / 2)) + 'px';
+  c.style.top = (bawah + c.offsetHeight > l.height - 8 ? Math.max(8, r.top - l.top - c.offsetHeight - 4) : bawah) + 'px';
+  (c.querySelector('[aria-pressed=true]') ?? isi.firstChild).focus({ preventScroll: true });
+}
+addEventListener('pointerdown', e => { if (!$('cepat').contains(e.target)) tutupCepat(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cepat').hidden && !$('baca').hidden) { e.stopImmediatePropagation(); tutupCepat(); $('bTanda').focus({ preventScroll: true }); } }, true);
+{
+  const e = $('bTanda'); let jam = 0, ditahan = false;
+  const buka = () => { clearTimeout(jam); if (ditahan || M.data?.n !== M.hal) return; ditahan = true; bukaCepat(e, tandaAktif(), tengahMuka()); };
+  e.addEventListener('pointerdown', v => { clearTimeout(jam); ditahan = false; if (v.isPrimary && v.button === 0) jam = setTimeout(buka, TAHAN); });
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(n, () => clearTimeout(jam));
+  // Menu tekan lama pelayar (dan klik kanan) diganti dengan pilihan ini.
+  e.oncontextmenu = v => { v.preventDefault(); buka(); };
+  // Ketikan yang datang selepas tekan lama tidak membuka senarai penanda.
+  e.addEventListener('click', v => { const abai = ditahan; ditahan = false; if (abai && v.detail) v.stopImmediatePropagation(); }, true);
+}
 function buangTanda(t, selepas) {
   helaianTanda(t, [['Ya, buang penanda', () => { S.tanda = S.tanda.filter(x => x !== t); segarTanda(); selepas?.(); }], ['Batal', () => {}]]);
 }
 function butangPenanda(t) {
-  const e = buat('button', 'penanda'); e.dataset.id = t.id; let a = null;
-  e.onpointerdown = v => { v.stopPropagation(); if (!v.isPrimary) return; e.setPointerCapture(v.pointerId); const b = $('barisan'); a = { x: v.clientX, y: v.clientY, l: t.x * b.offsetWidth, t: t.y * b.offsetHeight, asal: [t.x, t.y], gerak: false }; };
+  const e = buat('button', 'penanda'); e.dataset.id = t.id; let a = null, jam = 0;
+  const tahan = () => { clearTimeout(jam); if (!a || a.gerak || a.tahan) return; a.tahan = true; bukaCepat(e, t); };
+  e.oncontextmenu = v => { v.preventDefault(); if (a) tahan(); else bukaCepat(e, t); };
+  e.onpointerdown = v => { v.stopPropagation(); if (!v.isPrimary) return; e.setPointerCapture(v.pointerId); const b = $('barisan'); a = { x: v.clientX, y: v.clientY, l: t.x * b.offsetWidth, t: t.y * b.offsetHeight, asal: [t.x, t.y], gerak: false, tahan: false }; clearTimeout(jam); if (v.button === 0) jam = setTimeout(tahan, TAHAN); };
   e.onpointermove = v => {
     if (!a) return; const dx = v.clientX - a.x, dy = v.clientY - a.y, b = $('barisan');
     if (!a.gerak && Math.hypot(dx, dy) < 4) return;
+    if (!a.gerak) { clearTimeout(jam); tutupCepat(); }
     a.gerak = true; e.classList.add('seret'); e.classList.remove('denyut');
     t.x = had((a.l + dx) / b.offsetWidth); t.y = had((a.t + dy) / b.offsetHeight); letakPenanda();
   };
   const menu = () => helaianTanda(t, [['Ubah penanda', () => borangTanda(t)], ['Buang penanda', () => buangTanda(t)]]);
   const lepas = v => {
-    v.stopPropagation(); if (!a) return; const g = a.gerak, asal = a.asal; a = null; e.classList.remove('seret');
+    v.stopPropagation(); clearTimeout(jam); if (!a) return; const { gerak: g, asal, tahan: ditahan } = a; a = null; e.classList.remove('seret');
     if (v.type === 'pointercancel') { [t.x, t.y] = asal; letakPenanda(); }
     else if (g) pindahTanda(t, { kunci: ayatDekat(t.x, t.y) });
-    else menu();
+    else if (!ditahan) menu();
   };
   e.onpointerup = lepas; e.onpointercancel = lepas;
   e.onkeydown = v => {
