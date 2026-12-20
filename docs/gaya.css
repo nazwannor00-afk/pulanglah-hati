@@ -99,6 +99,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 #keluar { display: block; width: 100%; min-height: 52px; font-weight: 700; }
 #keluar:active { background: var(--medan); }
 .kecil { padding: 4px 2px; }
+#namaTer, #namaTer ~ .kecil { text-align: center; }
 .kredit { padding-top: 22px; text-align: center; font: 13px var(--mesin); color: var(--kelabu); }
 input[role=switch] { flex: none; width: 46px; height: 27px; margin: 0; -webkit-appearance: none; appearance: none; border-radius: 14px; cursor: pointer; transition: background-color .15s;
   background: radial-gradient(circle at 13.5px 50%, #FFF 10px, transparent 10.6px) var(--trek); }

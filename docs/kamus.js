@@ -157,6 +157,10 @@ Butiran|Details|Rincian
 Tunjuk|Show|Tampilkan
 Tiga jalan, satu arah pulang.|Three paths, one way home.|Tiga jalan, satu arah pulang.
 Hati kamu mahu mula dari mana?|Where would your heart like to begin?|Hati kamu ingin mulai dari mana?
+Pintu sudah terbuka.|The door is already open.|Pintu sudah terbuka.
+Masuklah dari mana-mana.|Come in from anywhere.|Masuklah dari mana saja.
+Kamu kembali lagi.|You came back.|Kamu kembali lagi.
+Ke mana hati membawamu hari ini?|Where is your heart taking you today?|Ke mana hati membawamu hari ini?
 Sembunyi|Hide|Sembunyikan
 Log keluar|Log out|Keluar dari akun
 Log keluar?|Log out?|Keluar dari akun?

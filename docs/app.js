@@ -808,6 +808,15 @@ async function logKeluar() {
   clearTimeout(jamSama); jamSama = 0; lupakan(); kosongkan(); simpan(); letakPenanda(); paparTanda(); paparAkaun(); kunciApp();
 }
 
+// Ayat di ruang mula bertukar setiap tiga kali log masuk dengan akaun yang sama pada peranti ini.
+const AJAK = [['Tiga jalan, satu arah pulang.', 'Hati kamu mahu mula dari mana?'], ['Pintu sudah terbuka.', 'Masuklah dari mana-mana.'], ['Kamu kembali lagi.', 'Ke mana hati membawamu hari ini?']];
+let kiraMasuk = {}; try { kiraMasuk = JSON.parse(localStorage.getItem('pulang-masuk')) ?? {}; } catch {}
+function tambahMasuk(uid) { kiraMasuk[uid] = (kiraMasuk[uid] || 0) + 1; try { localStorage.setItem('pulang-masuk', JSON.stringify(kiraMasuk)); } catch {} paparAjak(); }
+function paparAjak() {
+  const ayat = AJAK[Math.floor(Math.max(0, (kiraMasuk[akaun()?.uid] || 0) - 1) / 3) % AJAK.length];
+  [...$('ajak').children].forEach((e, i) => { e.dataset.teks = ayat[i]; e.textContent = k(ayat[i]); });
+}
+
 const MOD = {
   masuk: ['Selamat pulang', 'Log masuk', 'Belum ada akaun? Daftar', 'daftar'], daftar: ['Mari pulang', 'Daftar', 'Sudah ada akaun? Log masuk', 'masuk'],
   lupa: ['Lupa kata laluan', 'Hantar pautan', 'Kembali ke log masuk', 'masuk'], padam: ['Padam akaun', 'Padam akaun selamanya', '', ''],
@@ -876,7 +885,7 @@ $('aBorang').onsubmit = async e => {
       const a = m === 'daftar' ? await daftar(nama, emel, kata) : await masuk(emel, kata);
       // Data akaun orang lain pada peranti ini tidak dicampur ke dalam akaun yang baru log masuk.
       if (S.pemilik && S.pemilik !== a.uid) kosongkan();
-      S.pemilik = a.uid; simpan(); samaSekarang();
+      S.pemilik = a.uid; simpan(); tambahMasuk(a.uid); samaSekarang();
     }
     $('aKata').value = ''; nampak(false); paparAkaun();
     if (!akaun()) { kunciApp(); return; }
@@ -1069,7 +1078,7 @@ addEventListener('keydown', e => {
   e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) bukaSemula();
 }, true);
 
-paparTema(); paparBahasa(); paparHalaman(S.hal); muatSenarai(); kunciApp(); intro(); samaSekarang();
+paparTema(); paparAjak(); paparBahasa(); paparHalaman(S.hal); muatSenarai(); kunciApp(); intro(); samaSekarang();
 // Kanvas tidak menunggu fon sendiri; lukis semula selepas fon sedia.
 Promise.all(Object.values(FON).map((f, i) => document.fonts.load(`${i === 1 ? 'italic ' : ''}30px ${f}`, i ? 'a' : '\u0628'))).then(lukis, () => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
