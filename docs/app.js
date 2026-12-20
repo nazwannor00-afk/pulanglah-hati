@@ -707,11 +707,34 @@ $('bahasa').onchange = async () => {
 };
 document.querySelectorAll('[data-suis]').forEach(i => { i.checked = S[i.dataset.suis]; i.onchange = () => { S[i.dataset.suis] = i.checked; simpan(); $('bIsi').classList.toggle('tanpaTer', !S.terjemahan); }; });
 function paparHalaman(hal) {
-  S.hal = ['bekalan', 'tanda'].includes(hal) ? hal : 'quran'; simpan();
+  S.hal = ['mula', 'bekalan', 'tanda'].includes(hal) ? hal : 'quran'; simpan(); $('halMula').hidden = S.hal !== 'mula';
   for (const [t, h, n] of [['tabQuran', 'halQuran', 'quran'], ['tabBekalan', 'halBekalan', 'bekalan'], ['tabTanda', 'halTanda', 'tanda']]) { $(t).setAttribute('aria-selected', S.hal === n); $(h).hidden = S.hal !== n; }
   lukis();
 }
 $('tabQuran').onclick = () => paparHalaman('quran'); $('tabBekalan').onclick = () => paparHalaman('bekalan'); $('tabTanda').onclick = () => paparHalaman('tanda');
+
+// Burung di halaman mula terbang keluar mengikut lengkung, kemudian pulang ke tempatnya.
+const lengkung = (p, mula, akhir, laju) => Array.from({ length: 31 }, (_, i) => {
+  const t = laju(i / 30), s = 1 - t, di = n => s ** 3 * p[0][n] + 3 * s * s * t * p[1][n] + 3 * s * t * t * p[2][n] + t ** 3 * p[3][n];
+  const arah = n => s * s * (p[1][n] - p[0][n]) + 2 * s * t * (p[2][n] - p[1][n]) + t * t * (p[3][n] - p[2][n]);
+  return { transform: `translate(${di(0)}px, ${di(1)}px) rotate(${Math.atan2(arah(1), arah(0)) * 28 * Math.min(1, 4 * s * t + (akhir < 1 ? t : s))}deg) scale(${mula + (akhir - mula) * t})` };
+});
+let terbang = false;
+async function terbangBurung() {
+  if (terbang) return; terbang = true;
+  const b = $('burung'), sayap = b.querySelector('path'), w = $('halMula').clientWidth, h = $('halMula').clientHeight, tepi = w / 2 + 90;
+  const kepak = (kali, ms) => sayap.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.3)' }, { transform: 'scaleY(1)' }], { duration: ms, iterations: kali, easing: 'ease-in-out' });
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) await b.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 900).finished;
+    else {
+      kepak(5, 300);
+      await b.animate(lengkung([[0, 0], [w * .1, 46], [w * .3, -h * .04], [tepi, -h * .4]], 1, .55, t => t ** 1.6), { duration: 1500, fill: 'forwards' }).finished;
+      await new Promise(r => setTimeout(r, 450)); kepak(3, 360);
+      await b.animate(lengkung([[-tepi, h * .06], [-w * .3, -h * .22], [-w * .1, -h * .12], [0, 0]], .55, 1, t => 1 - (1 - t) ** 1.9), { duration: 1800 }).finished;
+    }
+  } catch {} finally { b.getAnimations().forEach(g => g.cancel()); terbang = false; }
+}
+$('burung').onclick = terbangBurung;
 
 // ---------- Akaun: penanda, halaman terakhir dan tetapan sama di semua peranti ----------
 const rapiTetapan = t => t && TERJ[t.bahasa] && Number.isInteger(t.qari) ? { bahasa: t.bahasa, tema: t.tema === 'gelap' ? 'gelap' : 'buku', auto: !!t.auto, basmalah: !!t.basmalah, terjemahan: !!t.terjemahan, qari: t.qari, masa: Number(t.masa) || 0 } : null;
@@ -841,41 +864,32 @@ $('aBorang').onsubmit = async e => {
     }
     $('aKata').value = ''; nampak(false); paparAkaun();
     if (!akaun()) { kunciApp(); return; }
-    const logo = $('aLogo').getBoundingClientRect(), sambut = m === 'masuk' && wajib();
-    bukaKunci(); if (m === 'daftar') mulaSalam(nama); else if (sambut) sambutPulang(akaun().nama, logo);
+    const tempat = m === 'masuk' && wajib() && { logo: $('aLogo').getBoundingClientRect(), tajuk: $('aTajuk').getBoundingClientRect(), huruf: ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'lineHeight', 'letterSpacing'].map(x => [x, getComputedStyle($('aTajuk'))[x]]) };
+    paparHalaman('mula'); bukaKunci(); if (m === 'daftar') mulaSalam(nama); else if (tempat) sambutPulang(akaun().nama, tempat);
   } catch (x) { salah(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); if (mod === m) $('aKata').value = m === 'daftar' ? kata : ''; }
   finally { $('aHantar').disabled = false; $('aHantar').textContent = k(MOD[mod][1]); }
 };
 
-// ---------- Sambut kepulangan: logo borang menjadi matahari, burung-burung pulang kepadanya ----------
-let habisPulang = null;
-function sambutPulang(nama, dari) {
-  if (tenang() || habisPulang) return;
-  const e = $('pulang'), pudar = [{ opacity: 0 }, { opacity: 1 }], naik = [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }];
-  document.activeElement?.blur(); e.hidden = false;
-  $('pulangSalam').textContent = k('Selamat pulang') + (nama ? ',' : ''); $('pulangNama').textContent = nama;
-  const r = $('pulangLogo').getBoundingClientRect(), s = dari.width ? dari.width / r.width : 1;
-  const x = dari.width ? dari.left + dari.width / 2 - r.left - r.width / 2 : 0, y = dari.width ? dari.top + dari.height / 2 - r.top - r.height / 2 : 0;
-  $('pulangLogo').animate([{ transform: `translate(${x}px, ${y}px) scale(${s})` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'both' });
-  $('pulangCahaya').animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'none' }], { delay: 800, duration: 1700, easing: 'ease-out', fill: 'both' });
-  // Mula x, y, saiz dan masa setiap burung; yang datang dari kanan dicerminkan.
-  const jauh = Math.min(innerWidth / 2 + 30, 330);
-  [[-1, -96, .95, 700], [1, -60, .75, 980], [-1, 74, .62, 1240]].forEach(([arah, tinggi, saiz, bila], i) => {
-    const b = e.querySelectorAll('.pulangBurung')[i], bentuk = (j, t, z) => `translate(${arah * jauh * j}px, ${tinggi * t}px) scale(${-arah * z}, ${z})`;
-    b.animate([{ opacity: 0, transform: bentuk(1, 1, saiz) }, { opacity: 1, offset: .2 }, { offset: .55, transform: bentuk(.42, .85, saiz * .8) }, { opacity: 1, offset: .82 }, { opacity: 0, transform: bentuk(0, 0, saiz * .22) }], { delay: bila, duration: 1500, easing: 'cubic-bezier(.35,.1,.45,1)', fill: 'both' });
-    b.firstElementChild.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.35)' }], { delay: bila, duration: 230 + i * 25, iterations: 6, direction: 'alternate', easing: 'ease-in-out', fill: 'both' });
-  });
-  $('pulangSalam').animate(naik, { delay: 1700, duration: 700, easing: 'ease-out', fill: 'both' });
-  $('pulangNama').animate(naik, { delay: 2050, duration: 800, easing: 'ease-out', fill: 'both' });
-  let jam = 0;
+// ---------- Sambutan selepas log masuk: hanya nama yang muncul ----------
+let sambutJalan = false;
+function sambutPulang(nama, { logo, tajuk, huruf }) {
+  if (tenang() || sambutJalan || !nama) return;
+  const e = $('pulang'), teks = $('pulangTeks');
+  sambutJalan = true; document.activeElement?.blur(); e.hidden = false;
+  for (const [x, nilai] of huruf) teks.style[x] = nilai;
+  $('pulangLogo').style.left = logo.left + 'px'; $('pulangLogo').style.top = logo.top + 'px';
+  teks.style.left = tajuk.left + 'px'; teks.style.top = tajuk.top + 'px'; teks.style.right = innerWidth - tajuk.right + 'px';
+  $('pulangSalam').textContent = k('Selamat pulang') + ','; $('pulangNama').textContent = nama;
+  $('pulangNama').animate([{ opacity: 0 }, { opacity: 1 }], { delay: 200, duration: 800, easing: 'ease-out', fill: 'both' });
+  let jam = 0, tutupJalan = false;
   const tutup = () => {
-    clearTimeout(jam); if (habisPulang !== tutup) return; habisPulang = () => {};
+    if (tutupJalan) return; tutupJalan = true; clearTimeout(jam);
     e.style.pointerEvents = 'none'; removeEventListener('keydown', kekunci, true);
-    const a = e.animate(pudar, { duration: 500, easing: 'ease-in-out', direction: 'reverse', fill: 'both' });
-    a.finished.catch(() => {}).then(() => { e.hidden = true; e.style.pointerEvents = ''; e.getAnimations({ subtree: true }).forEach(g => g.cancel()); a.cancel(); habisPulang = null; });
+    const a = e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-in-out', fill: 'both' });
+    a.finished.catch(() => {}).then(() => { e.hidden = true; e.style.pointerEvents = ''; e.getAnimations({ subtree: true }).forEach(g => g.cancel()); a.cancel(); sambutJalan = false; });
   };
   const kekunci = a => { if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(a.key) || a.ctrlKey || a.altKey || a.metaKey) return; a.preventDefault(); a.stopImmediatePropagation(); if (!a.repeat) tutup(); };
-  habisPulang = tutup; e.onclick = tutup; addEventListener('keydown', kekunci, true); jam = setTimeout(tutup, 3900);
+  e.onclick = tutup; addEventListener('keydown', kekunci, true); jam = setTimeout(tutup, 2100);
 }
 
 // ---------- Salam: sambutan selepas daftar, berakhir dengan nama app ----------

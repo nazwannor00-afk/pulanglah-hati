@@ -36,6 +36,8 @@
   </nav>
 
   <main>
+    <section id="halMula" hidden><button id="burung" data-label="Burung"><svg viewBox="15 38 196 101"><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg></button></section>
+
     <section id="halQuran" role="tabpanel" aria-labelledby="tabQuran">
       <div class="alat">
         <label class="cari"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5 15 15"/></svg><input id="cari" type="search" autocomplete="off" enterkeyhint="search" data-petunjuk="Cari surah, maksud atau nombor"></label>
@@ -171,7 +173,7 @@
   <dialog id="helaian"><h2 id="hTajuk"></h2><p id="hTeks"></p><div id="hPilihan"></div></dialog>
   <input type="file" id="gambar" accept="image/*" hidden>
 </div>
-<div id="pulang" hidden role="status"><i id="pulangCahaya"></i><svg id="pulangLogo" viewBox="15 10 212 148" aria-hidden="true"><defs><linearGradient id="pulangSuria" x2="0" y2="1"><stop stop-color="#F6B36B"/><stop offset="1" stop-color="#E4784F"/></linearGradient></defs><circle cx="124" cy="84" r="72" fill="url(#pulangSuria)"/><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><svg class="pulangBurung" viewBox="15 38 196 101" aria-hidden="true"><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><svg class="pulangBurung" viewBox="15 38 196 101" aria-hidden="true"><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><svg class="pulangBurung" viewBox="15 38 196 101" aria-hidden="true"><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><p><span id="pulangSalam"></span><span id="pulangNama"></span></p></div>
+<div id="pulang" hidden role="status"><svg id="pulangLogo" viewBox="15 10 212 148" aria-hidden="true"><defs><linearGradient id="pulangSuria" x2="0" y2="1"><stop stop-color="#F6B36B"/><stop offset="1" stop-color="#E4784F"/></linearGradient></defs><circle cx="124" cy="84" r="72" fill="url(#pulangSuria)"/><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><p id="pulangTeks"><span id="pulangSalam"></span><span id="pulangNama"></span></p></div>
 <div id="tamat" hidden><button id="bukaSemula"><span id="ungkapan" lang="ms"><span id="uTaip"></span><i id="uKursor"></i><span id="uBelum"></span></span><small data-teks="Ketik untuk buka semula"></small></button></div>
 <script type="module" src="app.js"></script>
 </body>
