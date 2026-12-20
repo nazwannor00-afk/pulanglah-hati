@@ -1,5 +1,5 @@
 // Simpanan luar talian: fail app, teks dan fon. Audio sentiasa distrim, tidak disimpan.
-const CANGKERANG = 'pulang-app-9', DATA = 'pulang-data-1';
+const CANGKERANG = 'pulang-app-10', DATA = 'pulang-data-1';
 const FAIL = ['./', 'index.html', 'gaya.css', 'app.js', 'ayat.js', 'kamus.js', 'kad.js', 'mushaf.js', 'bentuk.js', 'akaun.js', 'app.webmanifest', 'ikon/ikon-192.png', 'ikon/ikon-512.png', 'ikon/apple-180.png', 'ikon/maskable-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CANGKERANG).then(c => c.addAll(FAIL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(n => Promise.all(n.filter(x => x.startsWith('pulang-') && x !== CANGKERANG && x !== DATA).map(x => caches.delete(x)))).then(() => self.clients.claim())));

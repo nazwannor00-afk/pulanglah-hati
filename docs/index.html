@@ -127,7 +127,7 @@
       <div class="kotak" id="kotakAkaun"></div>
       <div class="kotak">
         <label class="baris"><span data-teks="Bahasa"></span><select id="bahasa"><option value="ms">Melayu</option><option value="en">English</option><option value="id">Indonesia</option></select></label>
-        <label class="baris"><span data-teks="Tema"></span><select id="tema"><option value="buku" data-teks="Buku"></option><option value="gelap" data-teks="Gelap"></option></select></label>
+        <label class="baris"><span data-teks="Tema"></span><select id="tema"><option value="buku" data-teks="Buku"></option><option value="gelap" data-teks="Buku gelap"></option></select></label>
       </div>
       <div class="kotak">
         <label class="baris"><span><b data-teks="Auto main surah seterusnya"></b><small data-teks="Sambung sendiri bila surah tamat"></small></span><input type="checkbox" role="switch" data-suis="auto"></label>
@@ -161,6 +161,12 @@
     </form>
   </div>
 
+  <dialog id="salam" aria-label="Salam">
+    <button id="sLangkau" data-teks="Langkau"></button>
+    <svg id="sLogo" viewBox="15 10 212 148" aria-hidden="true"><defs><linearGradient id="sSuria" x2="0" y2="1"><stop stop-color="#F6B36B"/><stop offset="1" stop-color="#E4784F"/></linearGradient></defs><circle cx="124" cy="84" r="72" fill="url(#sSuria)"/><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg>
+    <div id="sIsi" tabindex="0"></div>
+    <div id="sTitik" aria-hidden="true"></div>
+  </dialog>
   <dialog id="helaian"><h2 id="hTajuk"></h2><p id="hTeks"></p><div id="hPilihan"></div></dialog>
   <input type="file" id="gambar" accept="image/*" hidden>
 </div>

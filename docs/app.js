@@ -39,7 +39,7 @@ const soalan = () => `words=true&word_fields=text_uthmani&translations=${TERJ[S.
 // ---------- Lapisan (baca, susun, tetapan): butang kembali pada fon menutupnya ----------
 function buka(id) { if (!$(id).hidden) return; $(id).hidden = false; history.pushState({ lapis: id }, ''); $(id).querySelector('[data-tutup]').focus({ preventScroll: true }); }
 function tutupAtas() { for (const id of ['akaun', 'ubahTanda', 'tetapan', 'susun', 'baca']) if (!$(id).hidden) { $(id).hidden = true; return id; } }
-addEventListener('popstate', () => { if ($('helaian').open) $('helaian').close(); tutupAtas(); });
+addEventListener('popstate', () => { if ($('helaian').open) $('helaian').close(); tutupAtas(); if ($('salam').open) $('salam').close(); });
 document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = () => history.back());
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helaian').open && ['akaun', 'ubahTanda', 'tetapan', 'susun', 'baca'].some(i => !$(i).hidden)) history.back(); });
 if (history.state?.lapis) history.replaceState(null, '');
@@ -682,7 +682,7 @@ function paparBahasa() {
 }
 function paparTema() {
   document.documentElement.dataset.tema = S.tema;
-  document.querySelector('meta[name=theme-color]').content = S.tema === 'gelap' ? '#1C1C1E' : '#F5F2EB';
+  document.querySelector('meta[name=theme-color]').content = S.tema === 'gelap' ? '#1F1B17' : '#F5F2EB';
 }
 $('bukaTetapan').onclick = () => buka('tetapan');
 $('tema').value = S.tema = S.tema === 'gelap' ? 'gelap' : 'buku';
@@ -811,11 +811,66 @@ $('aBorang').onsubmit = async e => {
       if (S.pemilik && S.pemilik !== a.uid) kosongkan();
       S.pemilik = a.uid; simpan(); samaSekarang();
     }
-    $('aKata').value = ''; paparAkaun(); if (!$('akaun').hidden) history.back();
+    $('aKata').value = ''; paparAkaun();
+    // Sambutan muncul selepas borang benar-benar tertutup.
+    if (!$('akaun').hidden) { if (m === 'daftar') addEventListener('popstate', () => mulaSalam(nama), { once: true }); history.back(); }
   } catch (x) { salah(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); if (mod === m) $('aKata').value = m === 'daftar' ? kata : ''; }
   finally { $('aHantar').disabled = false; $('aHantar').textContent = k(MOD[mod][1]); }
 };
 
+// ---------- Salam: sambutan selepas daftar, berakhir dengan nama app ----------
+const SALAM = [[['Duduklah sebentar.', 'Jauh juga kita berjalan.']],
+  [['Ada penat', 'yang tidak hilang oleh tidur.', 'Ada sunyi', 'yang tidak reda oleh ramai.'], ['Kita mencari ke sana, ke sini,', 'sedang Dia lebih dekat', 'daripada urat leher kita sendiri.']],
+  [['Mungkin hati ini tidak rosak.', 'Ia cuma rindu', 'kepada Yang menciptakannya.'], ['Seperti burung pada waktu senja,', 'yang tahu arah pulang', 'walau langit kian gelap.']],
+  [['Maka datanglah seadanya,', 'dengan langkah yang perlahan,', 'dengan doa yang belum pandai disusun.'], ['Pintu taubat masih terbuka.']]];
+let jamSalam = 0, salamKe = -1, salamTuju = 0, salamX = 0, siapTaip = null;
+const salamAkhir = SALAM.length - 1, tenang = () => !S.animasi || matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paparSalam(n) {
+  if (n === salamKe || !$('sIsi').children[n]) return;
+  salamKe = n; $('sIsi').children[n].classList.add('tampil');
+  [...$('sTitik').children].forEach((e, j) => e.classList.toggle('kini', j === n));
+  if (n === salamAkhir && !siapTaip) taipSalam();
+}
+// Baris terakhir ditaip selepas semua ayat surat timbul.
+function taipSalam() {
+  const NAMA = 'pulanglah, hati', [nampak, kursor, belum] = $('sAkhir').children;
+  const tulis = j => { nampak.textContent = NAMA.slice(0, j); belum.textContent = NAMA.slice(j); kursor.classList.toggle('hilang', j >= NAMA.length); jamSalam = j < NAMA.length ? setTimeout(tulis, rentak(j) + (NAMA[j - 1] === ',' ? 380 : 0), j + 1) : 0; };
+  siapTaip = () => { clearTimeout(jamSalam); tulis(NAMA.length); };
+  if (tenang()) siapTaip(); else jamSalam = setTimeout(tulis, SALAM[salamAkhir].flat().length * 550 + 900, 0);
+}
+function mulaSalam(nama) {
+  $('sIsi').replaceChildren(...SALAM.map((rangkap, n) => {
+    const m = buat('section'); let i = 0; const ikut = e => { e.style.setProperty('--i', i++); return e; };
+    if (tenang()) m.className = 'semua';
+    if (!n) m.append(ikut(buat('h2', '', 'Salam, ' + nama)));
+    for (const r of rangkap) { const p = buat('p'); p.append(...r.map(b => ikut(buat('span', '', k(b))))); m.append(p); }
+    if (n === salamAkhir) { const a = buat('div'); a.id = 'sAkhir'; a.setAttribute('role', 'img'); a.setAttribute('aria-label', 'pulanglah, hati'); a.append(buat('span'), buat('i', 'hilang'), buat('span', '', 'pulanglah, hati')); m.append(a); }
+    return m;
+  }));
+  $('sTitik').replaceChildren(...SALAM.map(() => buat('i')));
+  salamKe = -1; salamTuju = 0; siapTaip = null; $('salam').showModal(); $('sIsi').scrollLeft = 0; paparSalam(0); $('sIsi').focus({ preventScroll: true });
+}
+function keSalam(n) { salamTuju = Math.max(0, Math.min(salamAkhir, n)); $('sIsi').scrollTo({ left: salamTuju * $('sIsi').clientWidth, behavior: tenang() ? 'auto' : 'smooth' }); }
+function terusSalam() {
+  if (salamTuju < salamAkhir) keSalam(salamTuju + 1);
+  // Ketikan pertama di muka akhir menyiapkan tulisan; yang berikutnya menutup surat.
+  else if (siapTaip && jamSalam) { $('sIsi').children[salamAkhir].classList.add('semua'); siapTaip(); }
+  else if (salamKe === salamAkhir) $('salam').close();
+}
+$('sIsi').onscroll = () => { const x = $('sIsi').scrollLeft / $('sIsi').clientWidth, n = Math.round(x); paparSalam(n); if (Math.abs(x - n) < .02) salamTuju = n; };
+addEventListener('resize', () => { if ($('salam').open) $('sIsi').scrollLeft = salamTuju * $('sIsi').clientWidth; });
+$('salam').onpointerdown = e => { salamX = e.clientX; };
+// Sentuhan slide sendiri; tetikus diseret dikira di sini.
+$('salam').onclick = e => { if (e.target === $('sLangkau')) { $('salam').close(); return; } if (e.detail && e.clientX - salamX > 45) keSalam(salamTuju - 1); else terusSalam(); };
+let sentuhX = null;
+$('salam').addEventListener('touchstart', e => { sentuhX = salamKe === salamAkhir && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+$('salam').addEventListener('touchend', e => { if (sentuhX !== null && sentuhX - e.changedTouches[0].clientX > 60) terusSalam(); sentuhX = null; }, { passive: true });
+$('salam').onkeydown = e => {
+  e.stopPropagation(); if (e.target === $('sLangkau') || !['ArrowRight', 'ArrowLeft', 'Enter', ' '].includes(e.key)) return;
+  e.preventDefault(); if (e.repeat) return;
+  if (e.key === 'ArrowLeft') keSalam(salamTuju - 1); else if (e.key !== 'ArrowRight' || salamTuju < salamAkhir) terusSalam();
+};
+$('salam').onclose = () => { clearTimeout(jamSalam); jamSalam = 0; if (!$('tetapan').hidden) history.back(); };
 // ---------- Pasang di skrin utama ----------
 let mintaPasang = null;
 const terpasang = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

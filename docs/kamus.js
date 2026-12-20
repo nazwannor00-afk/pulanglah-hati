@@ -1,5 +1,27 @@
 // Melayu | English | Indonesia. Kunci ialah teks Melayu.
 const BARIS = `
+Duduklah sebentar.|Sit a while.|Duduklah sebentar.
+Jauh juga kita berjalan.|We have walked a long way.|Jauh juga kita berjalan.
+Ada penat|There is a tiredness|Ada lelah
+yang tidak hilang oleh tidur.|that sleep does not take away.|yang tak hilang oleh tidur.
+Ada sunyi|There is a loneliness|Ada sepi
+yang tidak reda oleh ramai.|that no crowd can quiet.|yang tak reda oleh ramai.
+Kita mencari ke sana, ke sini,|We search here and there,|Kita mencari ke sana, ke sini,
+sedang Dia lebih dekat|while He is nearer|padahal Dia lebih dekat
+daripada urat leher kita sendiri.|than our own jugular vein.|daripada urat leher kita sendiri.
+Mungkin hati ini tidak rosak.|Perhaps this heart is not broken.|Mungkin hati ini tidak rusak.
+Ia cuma rindu|It only longs|Ia hanya rindu
+kepada Yang menciptakannya.|for the One who made it.|kepada Yang menciptakannya.
+Seperti burung pada waktu senja,|Like a bird at dusk|Seperti burung di waktu senja,
+yang tahu arah pulang|that knows the way home|yang tahu arah pulang
+walau langit kian gelap.|though the sky grows dark.|walau langit kian gelap.
+Maka datanglah seadanya,|So come as you are,|Maka datanglah seadanya,
+dengan langkah yang perlahan,|with slow steps,|dengan langkah yang pelan,
+dengan doa yang belum pandai disusun.|with prayers you cannot yet put into words.|dengan doa yang belum pandai disusun.
+Pintu taubat masih terbuka.|The door of repentance is still open.|Pintu tobat masih terbuka.
+Teruskan|Continue|Lanjutkan
+Langkau|Skip|Lewati
+Mula|Begin|Mulai
 Tetapan|Settings|Pengaturan
 Bekalan|Daily verse|Bekal
 Cari surah, maksud atau nombor|Search surah, meaning or number|Cari surah, arti atau nomor
@@ -54,7 +76,7 @@ Ayat tidak dapat dimuatkan. Semak internet.|Could not load the verse. Check your
 Bahasa|Language|Bahasa
 Tema|Theme|Tema
 Buku|Book|Buku
-Gelap|Dark|Gelap
+Buku gelap|Dark book|Buku gelap
 Auto main surah seterusnya|Autoplay next surah|Putar surah berikutnya otomatis
 Sambung sendiri bila surah tamat|Continues when a surah ends|Lanjut sendiri saat surah selesai
 Basmalah sebelum surah|Basmalah before each surah|Basmalah sebelum surah

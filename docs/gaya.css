@@ -1,4 +1,4 @@
-/* Warna sama dengan tema Buku dan Gelap dalam app Windows. */
+/* Warna sama dengan tema Buku dan Buku gelap dalam app Windows. */
 :root {
   --muka: #F5F2EB; --tulis: #23211E; --kelabu: #6E675C; --garis: #D3CABA; --pemisah: #E6DFD0;
   --aksen: #23211E; --aksen-teks: #A8492F; --atas-aksen: #F9F0EB;
@@ -8,10 +8,10 @@
   color-scheme: light;
 }
 :root[data-tema=gelap] {
-  --muka: #1C1C1E; --tulis: #FFF; --kelabu: #A0A0A7; --garis: #FFFFFF33; --pemisah: #FFFFFF1F;
-  --aksen: #FFD54A; --aksen-teks: #FFD54A; --atas-aksen: #1C1C1E;
-  --medan: #2C2C2E; --kad: #2A2A2D; --sorot: #FFFFFF1A; --trek: #5A5A5E;
-  --makkah: linear-gradient(135deg, #FFC857, #C9701E); --madinah: linear-gradient(135deg, #4FD1A5, #157A6E); --nombor: #FFF;
+  --muka: #1F1B17; --tulis: #F0E8DA; --kelabu: #AFA493; --garis: #4F463B; --pemisah: #39322B;
+  --aksen: #EDE4D3; --aksen-teks: #E59A7A; --atas-aksen: #23201B;
+  --medan: #2F2923; --kad: #292420; --sorot: #F0E8DA1A; --trek: #635849;
+  --makkah: linear-gradient(135deg, #6B4332, #513024); --madinah: linear-gradient(135deg, #4F4738, #3B3429); --nombor: #F5ECDD;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -103,7 +103,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bord
 input[role=switch] { flex: none; width: 46px; height: 27px; margin: 0; -webkit-appearance: none; appearance: none; border-radius: 14px; cursor: pointer; transition: background-color .15s;
   background: radial-gradient(circle at 13.5px 50%, #FFF 10px, transparent 10.6px) var(--trek); }
 input[role=switch]:checked { background: radial-gradient(circle at calc(100% - 13.5px) 50%, #FFF 10px, transparent 10.6px) var(--aksen); }
-:root[data-tema=gelap] input[role=switch]:checked { background: radial-gradient(circle at calc(100% - 13.5px) 50%, #1C1C1E 10px, transparent 10.6px) var(--aksen); }
+:root[data-tema=gelap] input[role=switch]:checked { background: radial-gradient(circle at calc(100% - 13.5px) 50%, var(--atas-aksen) 10px, transparent 10.6px) var(--aksen); }
 
 #bIsi { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 45%; }
 #bIsi .mesej { padding-top: 30%; }
@@ -231,3 +231,30 @@ dialog h2 { font-size: 19px; padding-bottom: 8px; overflow-wrap: anywhere; }
 .duaButang .amaran { color: var(--aksen-teks); }
 #kadAkhir { width: calc(100% - 40px); margin: 4px 20px 8px; background: var(--kad); }
 #kadAkhir svg { width: 24px; height: 24px; margin: 0 2px; color: var(--kelabu); }
+
+/* Salam: sambutan selepas daftar, disusun seperti surat. Ketik atau slide ke muka seterusnya. */
+#salam { --tepi: max(32px, calc(50% - 210px)); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(max(56px, 15vh) + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom)); border-radius: 0; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#salam[open] { display: flex; flex-direction: column; animation: timbul .5s ease-out; }
+#salam::backdrop { background: var(--muka); }
+/* Hanya untuk papan kekunci dan pembaca skrin. */
+#sLangkau { position: absolute; top: 14px; right: 16px; padding: 8px 12px; border-radius: 8px; color: var(--kelabu); }
+#sLangkau:not(:focus-visible) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#sLogo { flex: none; width: 46px; height: 32px; margin: 0 0 22px calc(var(--tepi) - 3px); overflow: visible; fill: var(--tulis); }
+#sIsi { flex: 1; min-height: 0; display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
+#sIsi::-webkit-scrollbar { display: none; }
+#sIsi section { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 28px 12px var(--tepi); overflow: hidden auto; scrollbar-width: none; }
+#sIsi p { margin: 0 0 1.4em; font-size: 20px; line-height: 1.7; }
+#sIsi p span { display: block; }
+#sIsi h2 { margin: 0 0 .8em; font: 700 28px/1.35 var(--mesin); overflow-wrap: anywhere; }
+#sIsi h2, #sIsi p span { opacity: 0; }
+#sIsi .tampil h2, #sIsi .tampil p span { opacity: 1; animation: timbul 1.1s ease-out both; animation-delay: calc(var(--i, 0) * .55s + .25s); }
+#sIsi .semua h2, #sIsi .semua p span { animation: none; }
+#sAkhir { font: 700 28px/1.3 var(--mesin); white-space: pre; }
+#sAkhir i { display: inline-block; width: 2px; height: 1em; margin: 0 -2px 0 0; vertical-align: -.14em; background: currentColor; }
+#sAkhir i.hilang { visibility: hidden; }
+#sAkhir span + i + span { color: transparent; }
+#sTitik { display: flex; justify-content: center; gap: 9px; padding-top: 16px; }
+#sTitik i { width: 7px; height: 7px; border-radius: 50%; background: var(--garis); transition: background .3s; }
+#sTitik i.kini { background: var(--tulis); }
+@media (max-height: 620px) { #salam { padding-top: calc(44px + env(safe-area-inset-top)); } #sLogo { margin-bottom: 14px; } #sIsi p { margin-bottom: 1em; font-size: 18px; line-height: 1.6; } #sIsi h2, #sAkhir { font-size: 25px; } }
+@keyframes timbul { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
