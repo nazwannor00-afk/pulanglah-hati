@@ -3,7 +3,7 @@ import { KAMUS } from './kamus.js';
 import { TEMA, FON, lukisKad, gambarKad } from './kad.js';
 import { JUMLAH, angkaArab, muatMuka, lukisMuka } from './mushaf.js';
 import { BENTUK, WARNA, ikonTanda } from './bentuk.js';
-import { akaun, daftar, masuk, lupa, padam, lupakan, samakan, gabung, cap, sesiMati, titipSurat } from './akaun.js';
+import { akaun, daftar, masuk, lupa, padam, lupakan, samakan, gabung, cap, sesiMati, titipSurat, tukarNama, tukarKata } from './akaun.js';
 
 const API = 'https://api.quran.com/api/v4';
 const TERJ = { ms: [39, 'Abdullah Muhammad Basmeih'], en: [20, 'Saheeh International'], id: [33, 'Kementerian Agama RI'] };
@@ -39,7 +39,7 @@ const soalan = () => `words=true&word_fields=text_uthmani&translations=${TERJ[S.
 // ---------- Lapisan (baca, susun, tetapan): butang kembali pada fon menutupnya ----------
 function buka(id) { if (!$(id).hidden) return; $(id).hidden = false; history.pushState({ lapis: id }, ''); $(id).querySelector('[data-tutup]').focus({ preventScroll: true }); }
 const wajib = () => $('akaun').classList.contains('wajib');
-const lapisan = () => ['akaun', 'surat', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
+const lapisan = () => ['akaun', 'surat', 'profil', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
 function tutupAtas() { for (const id of lapisan()) { $(id).hidden = true; return id; } }
 addEventListener('popstate', () => { if ($('helaian').open) $('helaian').close(); tutupAtas(); if ($('salam').open) $('salam').close(); });
 document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = () => history.back());
@@ -760,7 +760,7 @@ function pakaiData(h) {
 }
 function samaSekarang() {
   clearTimeout(jamSama); jamSama = 0;
-  if (!akaun() || sedangSama || (mod === 'padam' && $('aHantar').disabled)) return sedangSama;
+  if (!akaun() || sedangSama || (['padam', 'tukar'].includes(mod) && $('aHantar').disabled)) return sedangSama;
   notaAkaun = 'Menyamakan…'; paparAkaun();
   return sedangSama = (async () => {
     try {
@@ -781,18 +781,25 @@ document.addEventListener('visibilitychange', () => { if (document.hidden ? jamS
 setInterval(() => { if (!document.hidden) samaSekarang(); }, 3e5);
 
 function paparAkaun() {
-  const a = akaun(), b = $('kotakAkaun'); b.replaceChildren();
-  const baris = buat('div', 'baris'), s = buat('span');
-  if (!a) {
-    s.append(buat('b', '', k('Akaun')), buat('small', '', k('Log masuk supaya penanda sama di telefon dan laptop')));
-    const m = buat('button', 'butang', k('Log masuk')); m.onclick = () => bukaAkaun('masuk'); baris.append(s, m); b.append(baris); return;
-  }
-  const nota = buat('small', '', k(notaAkaun || 'Data sudah disamakan')); nota.setAttribute('role', 'status');
-  s.append(buat('b', '', a.nama || a.emel), buat('small', '', a.emel), nota); baris.append(s);
-  const bawah = buat('div', 'duaButang'), keluar = buat('button', '', k('Log keluar')), padam = buat('button', 'amaran', k('Padam akaun'));
-  keluar.onclick = () => helaian(k('Log keluar?'), [['Log keluar', logKeluar], ['Batal', () => {}]], k('Penanda kekal dalam akaun, tetapi dibuang daripada peranti ini.'));
-  padam.onclick = () => bukaAkaun('padam'); bawah.append(keluar, padam); b.append(baris, bawah);
+  const a = akaun(); if (!a) return;
+  $('kNama').textContent = a.nama || a.emel; $('kEmel').textContent = $('pfEmel').textContent = a.emel; $('kNota').textContent = k(notaAkaun || 'Data sudah disamakan');
 }
+function mesejProfil(teks, ralat = false) { $('pfMesej').textContent = teks ? k(teks) : ''; $('pfMesej').classList.toggle('ralat', ralat); }
+const namaBaharu = () => { const n = $('pfNama').value.trim(); return n !== (akaun()?.nama ?? '') && n; };
+let simpanNama = false;
+const semakNama = () => { $('pfSimpan').disabled = simpanNama || namaBaharu() === false; };
+$('bukaProfil').onclick = () => { $('pfNama').value = akaun().nama; mesejProfil(''); semakNama(); buka('profil'); };
+$('pfNama').oninput = () => { mesejProfil(''); semakNama(); };
+$('pfBorang').onsubmit = async e => {
+  e.preventDefault(); const nama = namaBaharu(), siapa = akaun(); if (simpanNama || nama === false) return;
+  if (!nama) { mesejProfil('Isi username dahulu.', true); $('pfNama').focus(); return; }
+  simpanNama = $('pfNama').readOnly = true; semakNama(); mesejProfil('Tunggu sebentar\u2026');
+  try { await tukarNama(nama); if (akaun() === siapa) { mesejProfil('Nama sudah disimpan.'); $('pfNama').blur(); } }
+  catch (x) { if (akaun() === siapa) { mesejProfil(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.', true); if (sesiMati(x)) samaSekarang(); } }
+  finally { simpanNama = $('pfNama').readOnly = false; semakNama(); paparAkaun(); }
+};
+$('pfKata').onclick = () => bukaAkaun('tukar'); $('pfPadam').onclick = () => bukaAkaun('padam');
+$('pfKeluar').onclick = () => helaian(k('Log keluar?'), [['Log keluar', logKeluar], ['Batal', () => {}]], k('Penanda kekal dalam akaun, tetapi dibuang daripada peranti ini.'));
 const kosongkan = () => { S.tanda = []; S.buang = {}; S.akhir = null; S.masaTetapan = 0; S.pemilik = ''; };
 async function logKeluar() {
   if (sedangSama) await sedangSama;
@@ -804,6 +811,7 @@ async function logKeluar() {
 const MOD = {
   masuk: ['Selamat pulang', 'Log masuk', 'Belum ada akaun? Daftar', 'daftar'], daftar: ['Mari pulang', 'Daftar', 'Sudah ada akaun? Log masuk', 'masuk'],
   lupa: ['Lupa kata laluan', 'Hantar pautan', 'Kembali ke log masuk', 'masuk'], padam: ['Padam akaun', 'Padam akaun selamanya', '', ''],
+  tukar: ['Tukar kata laluan', 'Simpan', '', ''],
 };
 const RALAT = {
   EMAIL_EXISTS: 'Emel ini sudah didaftarkan. Cuba log masuk.', INVALID_LOGIN_CREDENTIALS: 'Emel atau kata laluan salah.', INVALID_PASSWORD: 'Emel atau kata laluan salah.', EMAIL_NOT_FOUND: 'Emel atau kata laluan salah.',
@@ -812,7 +820,7 @@ const RALAT = {
 let mod = 'masuk';
 function nampak(ya) {
   const i = $('aKata'), a = i.selectionStart, z = i.selectionEnd;
-  i.type = ya ? 'text' : 'password'; $('aNampak').textContent = k(ya ? 'Sembunyi' : 'Tunjuk');
+  i.type = $('aBaru').type = ya ? 'text' : 'password'; $('aNampak').textContent = k(ya ? 'Sembunyi' : 'Tunjuk');
   if (document.activeElement === i) i.setSelectionRange(a, z);
 }
 $('aNampak').onpointerdown = e => e.preventDefault(); // Papan kekunci telefon kekal terbuka.
@@ -820,12 +828,13 @@ $('aNampak').onclick = () => nampak($('aKata').type === 'password');
 function rupaAkaun(m) {
   mod = m; const [tajuk, hantar, tukar] = MOD[m];
   $('aTajuk').textContent = k(tajuk); $('aHantar').textContent = k(hantar); $('aTukar').textContent = k(tukar); $('aTukar').hidden = !tukar;
-  $('aNamaBaris').hidden = $('aNotis').hidden = m !== 'daftar'; $('aEmelBaris').hidden = m === 'padam'; $('aKataBaris').hidden = m === 'lupa'; $('aLupa').hidden = m !== 'masuk';
-  $('aKata').autocomplete = m === 'daftar' ? 'new-password' : 'current-password'; $('aKata').placeholder = m === 'daftar' ? k('Sekurang-kurangnya 8 aksara') : ''; $('aKata').value = ''; nampak(false); $('aNotis').open = false;
+  $('aNamaBaris').hidden = $('aNotis').hidden = m !== 'daftar'; $('aEmelBaris').hidden = m === 'padam' || m === 'tukar'; $('aBaruBaris').hidden = m !== 'tukar'; $('aKataLabel').textContent = k(m === 'tukar' ? 'Kata laluan sekarang' : 'Kata laluan'); $('aKataBaris').hidden = m === 'lupa'; $('aLupa').hidden = m !== 'masuk';
+  $('aKata').autocomplete = m === 'daftar' ? 'new-password' : 'current-password'; $('aKata').placeholder = m === 'daftar' ? k('Sekurang-kurangnya 8 aksara') : ''; $('aKata').value = $('aBaru').value = ''; $('aBaru').placeholder = k('Sekurang-kurangnya 8 aksara'); nampak(false); $('aNotis').open = false;
   $('aInfo').textContent = m === 'lupa' ? k('Kami hantar pautan ke emel kamu untuk buat kata laluan baharu.') : m === 'padam' ? k('Akaun dan semua data di dalamnya akan dipadam dan tidak boleh dikembalikan. Penanda pada peranti ini kekal. Masukkan kata laluan untuk teruskan.') : '';
   $('aInfo').hidden = !$('aInfo').textContent; $('aRalat').textContent = '';
 }
-function bukaAkaun(m) { rupaAkaun(m); buka('akaun'); }
+// Permintaan yang masih berjalan mengekalkan borangnya.
+function bukaAkaun(m) { if (!$('aHantar').disabled) rupaAkaun(m); buka('akaun'); }
 // App hanya boleh digunakan selepas log masuk. Sesi diingat, jadi ini tidak memerlukan internet setiap kali dibuka.
 const belakang = ya => { for (const e of $('app').children) if (e.id !== 'akaun' && !['HEADER', 'DIALOG'].includes(e.tagName)) e.inert = ya; };
 function kunciApp() {
@@ -849,14 +858,19 @@ document.querySelectorAll('[data-bahasa]').forEach(b => b.onclick = () => {
 $('aTukar').onclick = () => rupaAkaun(MOD[mod][3]); $('aLupa').onclick = () => rupaAkaun('lupa');
 $('aBorang').onsubmit = async e => {
   e.preventDefault(); if ($('aHantar').disabled) return;
-  const m = mod, nama = $('aNama').value.trim(), emel = $('aEmel').value.trim(), kata = $('aKata').value, salah = t => { $('aRalat').textContent = k(t); };
+  const m = mod, nama = $('aNama').value.trim(), emel = $('aEmel').value.trim(), kata = $('aKata').value, baharu = $('aBaru').value, salah = t => { $('aRalat').textContent = k(t); };
   $('aRalat').textContent = '';
   if (m === 'daftar' && !nama) { salah('Isi username dahulu.'); $('aNama').focus(); return; }
-  if (m !== 'padam' && !/^\S+@\S+\.\S+$/.test(emel)) { salah(RALAT.INVALID_EMAIL); $('aEmel').focus(); return; }
+  if (m !== 'padam' && m !== 'tukar' && !/^\S+@\S+\.\S+$/.test(emel)) { salah(RALAT.INVALID_EMAIL); $('aEmel').focus(); return; }
   if (m !== 'lupa' && (m === 'daftar' ? kata.length < 8 : !kata)) { salah(m === 'daftar' ? RALAT.WEAK_PASSWORD : 'Isi kata laluan dahulu.'); $('aKata').focus(); return; }
+  if (m === 'tukar' && baharu.length < 8) { salah(RALAT.WEAK_PASSWORD); $('aBaru').focus(); return; }
   $('aHantar').disabled = true; $('aHantar').textContent = k('Tunggu sebentar…');
   try {
     if (m === 'lupa') { await lupa(emel, S.bahasa); rupaAkaun('masuk'); $('aInfo').hidden = false; $('aInfo').textContent = k('Jika emel itu berdaftar, pautan sudah dihantar. Semak juga folder spam.'); return; }
+    if (m === 'tukar') {
+      if (sedangSama) await sedangSama; if (!akaun()) return; await tukarKata(kata, baharu); rupaAkaun('tukar');
+      mesejProfil('Kata laluan sudah ditukar. Peranti lain perlu log masuk semula.'); if (!$('akaun').hidden) history.back(); return;
+    }
     if (m === 'padam') { if (sedangSama) await sedangSama; await padam(kata); S.pemilik = ''; simpan(); }
     else {
       const a = m === 'daftar' ? await daftar(nama, emel, kata) : await masuk(emel, kata);
@@ -868,7 +882,7 @@ $('aBorang').onsubmit = async e => {
     if (!akaun()) { kunciApp(); return; }
     const tempat = m === 'masuk' && wajib() && { logo: $('aLogo').getBoundingClientRect(), tajuk: $('aTajuk').getBoundingClientRect(), huruf: ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'lineHeight', 'letterSpacing'].map(x => [x, getComputedStyle($('aTajuk'))[x]]) };
     paparHalaman('mula'); bukaKunci(); if (m === 'daftar') mulaSalam(nama); else if (tempat) sambutPulang(akaun().nama, tempat);
-  } catch (x) { salah(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); if (mod === m) $('aKata').value = m === 'daftar' ? kata : ''; }
+  } catch (x) { salah(m === 'tukar' && /^INVALID_(LOGIN_CREDENTIALS|PASSWORD)$/.test(x.kod) ? 'Kata laluan sekarang salah.' : RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); if (mod === m) $('aKata').value = m === 'daftar' ? kata : ''; }
   finally { $('aHantar').disabled = false; $('aHantar').textContent = k(MOD[mod][1]); }
 };
 

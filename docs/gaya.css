@@ -288,17 +288,34 @@ body:has(#pulang:not([hidden])) #halMula *, body:has(#salam[open]) #halMula *, .
 .pautan { display: block; width: 100%; min-height: 46px; margin-top: 4px; color: var(--aksen-teks); font-weight: 700; }
 #aRalat { padding: 0 2px 6px; color: var(--aksen-teks); font-weight: 700; }
 #aRalat:empty, #aInfo:empty { display: none; }
-#kotakAkaun b, #kotakAkaun small { overflow-wrap: anywhere; }
-.duaButang { display: flex; border-top: 1px solid var(--pemisah); }
-.duaButang button { flex: 1; min-height: 48px; font-weight: 700; }
-.duaButang .amaran { color: var(--aksen-teks); }
+/* Profil: dibuka dari kad nama dalam Tetapan. */
+#profil { z-index: 6; }
+button.baris { width: 100%; text-align: left; }
+button.baris svg { flex: none; width: 20px; height: 20px; color: var(--kelabu); }
+button.baris .g { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#bukaProfil span, #pfEmel { overflow-wrap: anywhere; }
+#pfAyat { margin: 4px 0 20px; padding: 0 16px; font-size: 16px; font-style: italic; line-height: 1.7; }
+#pfAyat span { display: block; }
+#pfBorang div { display: flex; gap: 10px; }
+#pfBorang input { flex: 1; min-width: 0; padding: 0 14px; }
+#pfBorang .butang:disabled { opacity: .4; }
+#pfMesej { margin: 0 0 12px; padding: 0 16px; font-size: 14px; }
+#pfMesej:empty { display: none; }
+#pfMesej.ralat, .amaran { color: var(--aksen-teks); }
+#pfMesej.ralat { font-weight: 700; }
 #kadAkhir { width: calc(100% - 40px); margin: 4px 20px 8px; background: var(--kad); }
 #kadAkhir svg { width: 24px; height: 24px; margin: 0 2px; color: var(--kelabu); }
 
 /* Surat kepada pembangun: kertas bergaris. */
 #surat { z-index: 6; }
-#bukaSurat { width: 100%; text-align: left; }
-#bukaSurat svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--kelabu); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Butang surat berupa sampul dengan matahari sebagai lilin, bukan kad seperti tetapan lain. */
+#bukaSurat { display: flex; flex-direction: column; align-items: center; margin: 14px auto 12px; padding: 12px 18px; border-radius: 14px; }
+#bukaSurat svg { width: 72px; height: 50px; margin-bottom: 12px; overflow: visible; fill: none; stroke: var(--kelabu); stroke-width: 1.5; stroke-linejoin: round; transition: transform .35s ease-out; }
+#bukaSurat rect { fill: var(--kad); }
+#bukaSurat circle { fill: url(#tSuria); stroke: none; }
+#bukaSurat .sayap { fill: var(--tulis); stroke: none; }
+#bukaSurat b { font-size: 18px; font-weight: 400; font-style: italic; }
+#bukaSurat:is(:hover, :active) svg { transform: translateY(-4px) rotate(-3deg); }
 #surat .kepala h2 { font-size: min(23px, 6.2vw); font-weight: 400; font-style: italic; }
 #suratBorang, #suratSiap { animation: muncul .6s ease-out; }
 #suratBorang { padding: 8px 26px calc(24px + env(safe-area-inset-bottom)); }

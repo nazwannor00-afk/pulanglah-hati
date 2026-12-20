@@ -20,8 +20,7 @@ async function hantar(url, pilihan) {
   try { r = await fetch(url, pilihan); } catch { throw new Ralat('TIADA_INTERNET', 0); }
   const isi = await r.json().catch(() => ({}));
   // "WEAK_PASSWORD : Password should be..." -> "WEAK_PASSWORD"
-  if (r.status === 401) token = '';
-  if (!r.ok) throw new Ralat(String(isi.error?.message ?? r.status).split(' : ')[0], r.status);
+  if (!r.ok) { const x = new Ralat(String(isi.error?.message ?? r.status).split(' : ')[0], r.status); if (r.status === 401 || sesiMati(x)) token = ''; throw x; }
   return isi;
 }
 const auth = (apa, badan, bahasa) => hantar(`${AUTH}${apa}?key=${KUNCI}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(bahasa && { 'X-Firebase-Locale': bahasa }) }, body: JSON.stringify(badan) });
@@ -38,12 +37,16 @@ export async function daftar(nama, emel, kata) {
 export const masuk = async (emel, kata) => terima(await auth('signInWithPassword', { email: emel, password: kata, returnSecureToken: true }));
 export const lupa = (emel, bahasa) => auth('sendOobCode', { requestType: 'PASSWORD_RESET', email: emel }, bahasa);
 
+function namaToken(t) {
+  try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).name ?? ''; } catch { return ''; }
+}
 async function ambilToken() {
   if (token && Date.now() < tamat) return token;
   const s = sesi, r = await hantar(`${TOKEN}?key=${KUNCI}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: s.segar }) });
   if (sesi !== s) throw new Ralat('AKAUN_BERTUKAR', 0);
   token = r.id_token; tamat = Date.now() + Number(r.expires_in) * 1000 - 60000;
-  if (r.refresh_token !== sesi.segar) { sesi.segar = r.refresh_token; simpanSesi(); }
+  // Token baharu membawa nama terkini, jadi nama yang ditukar di peranti lain sampai ke sini.
+  sesi.segar = r.refresh_token; sesi.nama = namaToken(token) || sesi.nama; simpanSesi();
   return token;
 }
 // Sesi tidak sah lagi: akaun dipadam, dimatikan, atau kata laluan ditukar di tempat lain.
@@ -54,6 +57,17 @@ export async function padam(kata) {
   await masuk(sesi.emel, kata);
   await hantar(DATA + sesi.uid, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
   await auth('delete', { idToken: token }); lupakan();
+}
+
+export async function tukarNama(nama) {
+  const s = sesi, t = await ambilToken(); await auth('update', { idToken: t, displayName: nama });
+  if (sesi !== s) throw new Ralat('AKAUN_BERTUKAR', 0);
+  s.nama = nama; simpanSesi();
+}
+// Firebase membatalkan sesi di peranti lain apabila kata laluan ditukar; token baharu di sini menggantikan yang lama.
+export async function tukarKata(lama, baharu) {
+  await masuk(sesi.emel, lama);
+  terima(await auth('update', { idToken: token, password: baharu, returnSecureToken: true }), sesi.nama);
 }
 
 // Surat kepada pembangun. Peraturan Firestore hanya membenarkan ia ditulis; penghantar lain tidak boleh membacanya.

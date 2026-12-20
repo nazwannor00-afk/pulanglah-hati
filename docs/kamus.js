@@ -147,7 +147,6 @@ Audio, teks dan terjemahan: Quran Foundation (quran.com)|Audio, text and transla
 Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com|Mushaf: layout and fonts by King Fahd Complex, via quran.com|Mushaf: tata letak dan font King Fahd Complex, melalui quran.com
 Penyunting: nzwnnr|Edited by nzwnnr|Penyunting: nzwnnr
 Sambung bacaan|Continue reading|Lanjut membaca
-Akaun|Account|Akun
 Emel|Email|Email
 Kata laluan|Password|Kata sandi
 Log masuk|Log in|Masuk
@@ -165,7 +164,6 @@ Daftar|Sign up|Daftar
 Daftar akaun|Create an account|Daftar akun
 Padam akaun|Delete account|Hapus akun
 Padam akaun selamanya|Delete account permanently|Hapus akun selamanya
-Log masuk supaya penanda sama di telefon dan laptop|Log in to keep your bookmarks the same on phone and laptop|Masuk agar penanda sama di ponsel dan laptop
 Menyamakan…|Syncing…|Menyinkronkan…
 Data sudah disamakan|Everything is synced|Data sudah disinkronkan
 Tiada internet. Akan disamakan kemudian.|No internet. Will sync later.|Tidak ada internet. Akan disinkronkan nanti.
@@ -192,6 +190,16 @@ Akaun ini telah dimatikan.|This account has been disabled.|Akun ini telah dinona
 Tiada internet. Semak sambungan dan cuba lagi.|No internet. Check your connection and try again.|Tidak ada internet. Periksa koneksi dan coba lagi.
 Isi username dahulu.|Enter a username first.|Isi username dulu.
 Isi kata laluan dahulu.|Enter your password first.|Isi kata sandi dulu.
+Profil|Profile|Profil
+Nama boleh berubah,|A name may change,|Nama boleh berubah,
+kunci boleh ditukar.|a key may be replaced.|kunci boleh diganti.
+Yang pulang tetap kamu.|The one who comes home is still you.|Yang pulang tetap kamu.
+Tukar kata laluan|Change password|Ganti kata sandi
+Kata laluan sekarang|Current password|Kata sandi sekarang
+Kata laluan baharu|New password|Kata sandi baru
+Kata laluan sekarang salah.|The current password is wrong.|Kata sandi sekarang salah.
+Kata laluan sudah ditukar. Peranti lain perlu log masuk semula.|Password changed. Other devices need to log in again.|Kata sandi sudah diganti. Perangkat lain perlu masuk lagi.
+Nama sudah disimpan.|Name saved.|Nama sudah disimpan.
 Titipkan surat|Leave a letter|Titipkan surat
 Untuk dia yang membina rumah kecil ini|For the one who built this little home|Untuk dia yang membangun rumah kecil ini
 Kepada yang membina,|To the one who built this,|Kepada yang membangun,
