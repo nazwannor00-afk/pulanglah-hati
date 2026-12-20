@@ -135,19 +135,32 @@
       </div>
       <div class="kotak">
         <label class="baris"><span><b data-teks="Auto main surah seterusnya"></b><small data-teks="Sambung sendiri bila surah tamat"></small></span><input type="checkbox" role="switch" data-suis="auto"></label>
-        <label class="baris"><span><b data-teks="Basmalah sebelum surah"></b><small data-teks="Kecuali At-Taubah"></small></span><input type="checkbox" role="switch" data-suis="basmalah"></label>
         <label class="baris"><span><b data-teks="Papar terjemahan"></b><small data-teks="Dalam paparan senarai ayat"></small></span><input type="checkbox" role="switch" data-suis="terjemahan"></label>
         <label class="baris"><span><b data-teks="Animasi nama"></b><small data-teks="Setiap kali app dibuka"></small></span><input type="checkbox" role="switch" data-suis="animasi"></label>
       </div>
       <div class="kotak" id="kotakPasang">
         <div class="baris"><span><b data-teks="Letak di skrin utama"></b><small id="caraPasang"></small></span><button class="butang" id="pasang" hidden data-teks="Pasang"></button></div>
       </div>
+      <div class="kotak"><button class="baris" id="bukaSurat"><span><b data-teks="Titipkan surat"></b><small data-teks="Untuk dia yang membina rumah kecil ini"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="g" d="M9 5l7 7-7 7"/></svg></button></div>
       <button class="kotak" id="keluar" data-teks="Keluar"></button>
       <p class="kecil" id="namaTer"></p>
       <p class="kecil" data-teks="Audio, teks dan terjemahan: Quran Foundation (quran.com)"></p>
       <p class="kecil" data-teks="Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com"></p>
       <p class="kredit" data-teks="Penyunting: nzwnnr"></p>
     </div>
+  </div>
+
+  <div class="lapis" id="surat" hidden role="dialog" aria-labelledby="suratTajuk">
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="suratTajuk" data-teks="Kepada yang membina,"></h2></div>
+    <form class="isiLapis" id="suratBorang" novalidate>
+      <p id="suratAyat"><span data-teks="Rumah kecil ini belum sempurna."></span><span data-teks="Kalau ada lantai yang berderit,"></span><span data-teks="atau jendela yang kamu rindukan,"></span><span data-teks="titipkan ceritanya di sini."></span></p>
+      <textarea id="suratIsi" maxlength="2000" rows="7" aria-labelledby="suratTajuk"></textarea>
+      <p id="suratDari"></p>
+      <p id="suratRalat" role="alert"></p>
+      <button class="butang" id="suratHantar" type="submit" data-teks="Terbangkan surat"></button>
+      <p class="kecil" data-teks="Nama, emel dan surat ini dihantar kepada penyunting app, dan kekal walaupun akaun dipadam."></p>
+    </form>
+    <div id="suratSiap" role="status" hidden><svg viewBox="15 38 196 101" aria-hidden="true"><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><p><b data-teks="Surat kamu sudah terbang."></b><span data-teks="Terima kasih kerana sudi menulis."></span></p><button class="pautan" id="suratLagi" data-teks="Tulis lagi"></button></div>
   </div>
 
   <div class="lapis" id="akaun" hidden role="dialog" aria-labelledby="aTajuk">

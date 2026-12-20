@@ -4,6 +4,7 @@ const KUNCI = 'AIzaSyBA8kdGaQ6T2F1VVvkxmF6VWLgkI4YH12c';
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
 const TOKEN = 'https://securetoken.googleapis.com/v1/token';
 const DATA = 'https://firestore.googleapis.com/v1/projects/pulanglah-hati/databases/(default)/documents/pengguna/';
+const SURAT = DATA.replace('pengguna/', 'surat');
 const SIMPANAN = 'pulang-akaun';
 
 export class Ralat extends Error { constructor(kod, status) { super(kod); this.kod = kod; this.status = status; } }
@@ -53,6 +54,14 @@ export async function padam(kata) {
   await masuk(sesi.emel, kata);
   await hantar(DATA + sesi.uid, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
   await auth('delete', { idToken: token }); lupakan();
+}
+
+// Surat kepada pembangun. Peraturan Firestore hanya membenarkan ia ditulis; penghantar lain tidak boleh membacanya.
+export async function titipSurat(isi) {
+  const s = sesi, t = await ambilToken(), masa = new Date().toISOString(); if (sesi !== s) throw new Ralat('AKAUN_BERTUKAR', 0);
+  const teks = x => ({ stringValue: x });
+  await hantar(`${SURAT}?documentId=${masa.replace(/[:.]/g, '-')}-${crypto.randomUUID().slice(0, 4)}`, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { uid: teks(s.uid), nama: teks(s.nama || ''), emel: teks(s.emel), isi: teks(isi), apl: teks('web'), masa: { timestampValue: masa } } }) });
 }
 
 // ---------- Gabungan ----------

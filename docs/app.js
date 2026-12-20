@@ -3,7 +3,7 @@ import { KAMUS } from './kamus.js';
 import { TEMA, FON, lukisKad, gambarKad } from './kad.js';
 import { JUMLAH, angkaArab, muatMuka, lukisMuka } from './mushaf.js';
 import { BENTUK, WARNA, ikonTanda } from './bentuk.js';
-import { akaun, daftar, masuk, lupa, padam, lupakan, samakan, gabung, cap, sesiMati } from './akaun.js';
+import { akaun, daftar, masuk, lupa, padam, lupakan, samakan, gabung, cap, sesiMati, titipSurat } from './akaun.js';
 
 const API = 'https://api.quran.com/api/v4';
 const TERJ = { ms: [39, 'Abdullah Muhammad Basmeih'], en: [20, 'Saheeh International'], id: [33, 'Kementerian Agama RI'] };
@@ -11,11 +11,11 @@ const $ = id => document.getElementById(id);
 const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
 
 // ---------- Tetapan ----------
-const S = { surah: 1, qari: 7, auto: true, bahasa: 'ms', basmalah: true, terjemahan: true, animasi: true, hal: 'quran', tema: 'buku', latar: 'kertas', susunan: [], mati: [], kini: '', tukar: 0, tempoh: 1440, paparan: 'mushaf', penanda: null, tanda: [], buang: {}, akhir: null, masaTetapan: 0, pemilik: '' };
+const S = { surah: 1, qari: 7, auto: true, bahasa: 'ms', terjemahan: true, animasi: true, hal: 'quran', tema: 'buku', latar: 'kertas', susunan: [], mati: [], kini: '', tukar: 0, tempoh: 1440, paparan: 'mushaf', penanda: null, tanda: [], buang: {}, akhir: null, masaTetapan: 0, pemilik: '' };
 try { const x = JSON.parse(localStorage.getItem('pulang')); for (const k in S) if (x && typeof x[k] === typeof S[k]) S[k] = x[k]; } catch {}
 if (!TERJ[S.bahasa]) S.bahasa = 'ms';
 // Tetapan yang ikut akaun; masa ditanda sendiri apabila salah satunya berubah.
-const tetapanKini = () => ({ bahasa: S.bahasa, tema: S.tema, auto: S.auto, basmalah: S.basmalah, terjemahan: S.terjemahan, qari: S.qari });
+const tetapanKini = () => ({ bahasa: S.bahasa, tema: S.tema, auto: S.auto, basmalah: true, terjemahan: S.terjemahan, qari: S.qari });
 let tetapanLama = JSON.stringify(tetapanKini()), bilaSimpan = null;
 const simpan = () => {
   const t = JSON.stringify(tetapanKini()); if (t !== tetapanLama) { tetapanLama = t; S.masaTetapan = Date.now(); }
@@ -39,7 +39,7 @@ const soalan = () => `words=true&word_fields=text_uthmani&translations=${TERJ[S.
 // ---------- Lapisan (baca, susun, tetapan): butang kembali pada fon menutupnya ----------
 function buka(id) { if (!$(id).hidden) return; $(id).hidden = false; history.pushState({ lapis: id }, ''); $(id).querySelector('[data-tutup]').focus({ preventScroll: true }); }
 const wajib = () => $('akaun').classList.contains('wajib');
-const lapisan = () => ['akaun', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
+const lapisan = () => ['akaun', 'surat', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
 function tutupAtas() { for (const id of lapisan()) { $(id).hidden = true; return id; } }
 addEventListener('popstate', () => { if ($('helaian').open) $('helaian').close(); tutupAtas(); if ($('salam').open) $('salam').close(); });
 document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = () => history.back());
@@ -102,7 +102,7 @@ async function mainkan(no, dari = 1, bukaBacaan = true) {
   if (!dibuka) { dibuka = true; audio.src = SENYAP; audio.play().catch(() => {}); }
   S.surah = no; simpan(); tandaSurah(); paparPemain(); paparBacaan();
   if (bukaBacaan) buka('baca');
-  const perluBas = S.basmalah && no !== 1 && no !== 9 && dari === 1;
+  const perluBas = no !== 1 && no !== 9 && dari === 1;
   try {
     const halaman = Array.from({ length: Math.ceil(s.bil / 50) }, (_, i) => ambil(`/verses/by_chapter/${no}?${soalan()}&per_page=50&page=${i + 1}`));
     const [a, b, ...h] = await Promise.all([ambil(`/chapter_recitations/${p.qari}/${no}?segments=true`), perluBas && !basmalah[p.qari] ? ambil(`/chapter_recitations/${p.qari}/1?segments=true`).catch(() => null) : null, ...halaman]);
@@ -677,6 +677,7 @@ function paparBahasa() {
   document.documentElement.lang = S.bahasa;
   document.querySelectorAll('[data-teks]').forEach(e => { e.textContent = k(e.dataset.teks); });
   document.querySelectorAll('[data-label]').forEach(e => { e.setAttribute('aria-label', k(e.dataset.label)); if (e.tagName === 'BUTTON') e.title = k(e.dataset.label); });
+  $('suratIsi').placeholder = k('Tulislah, tak perlu tergesa') + '\u2026';
   $('cari').placeholder = k($('cari').dataset.petunjuk);
   $('tempoh').replaceChildren(...TEMPOH.map(([n, t]) => new Option(k(t), n))); $('tempoh').value = S.tempoh;
   $('namaTer').textContent = `${k('Terjemahan')}: ${TERJ[S.bahasa][1]}`;
@@ -737,7 +738,7 @@ async function terbangBurung() {
 $('burung').onclick = terbangBurung;
 
 // ---------- Akaun: penanda, halaman terakhir dan tetapan sama di semua peranti ----------
-const rapiTetapan = t => t && TERJ[t.bahasa] && Number.isInteger(t.qari) ? { bahasa: t.bahasa, tema: t.tema === 'gelap' ? 'gelap' : 'buku', auto: !!t.auto, basmalah: !!t.basmalah, terjemahan: !!t.terjemahan, qari: t.qari, masa: Number(t.masa) || 0 } : null;
+const rapiTetapan = t => t && TERJ[t.bahasa] && Number.isInteger(t.qari) ? { bahasa: t.bahasa, tema: t.tema === 'gelap' ? 'gelap' : 'buku', auto: !!t.auto, basmalah: true, terjemahan: !!t.terjemahan, qari: t.qari, masa: Number(t.masa) || 0 } : null;
 const rapiData = d => ({
   v: 1, tanda: (Array.isArray(d?.tanda) ? d.tanda : []).filter(sahTanda).map(rapiTanda), buang: Object.fromEntries(Object.entries(d?.buang ?? {}).map(([id, m]) => [id, Number(m) || 0])),
   akhir: rapiAkhir(d?.akhir), tetapan: rapiTetapan(d?.tetapan),
@@ -833,6 +834,7 @@ function kunciApp() {
   while (tutupAtas());
   if (history.state?.lapis) history.replaceState(null, '');
   if (P) henti();
+  $('suratIsi').value = '';
   const a = $('akaun'), h = document.querySelector('header');
   a.classList.add('wajib'); a.style.top = h.offsetTop + h.offsetHeight + 'px'; a.hidden = false; belakang(true); rupaAkaun('masuk'); pilihBahasa();
 }
@@ -870,6 +872,21 @@ $('aBorang').onsubmit = async e => {
   finally { $('aHantar').disabled = false; $('aHantar').textContent = k(MOD[mod][1]); }
 };
 
+// ---------- Surat kepada pembangun ----------
+// Draf kekal sehingga dihantar, log keluar, atau halaman dimuat semula.
+function suratBaharu() { $('suratBorang').hidden = false; $('suratSiap').hidden = true; $('suratRalat').textContent = ''; const a = akaun(); $('suratDari').textContent = a ? `${k('Daripada')}, ${a.nama || a.emel}` : ''; }
+$('bukaSurat').onclick = () => { if (!$('suratHantar').disabled) suratBaharu(); buka('surat'); };
+$('suratLagi').onclick = () => { suratBaharu(); $('suratIsi').focus(); };
+$('suratBorang').onsubmit = async e => {
+  e.preventDefault(); const b = $('suratHantar'), isi = $('suratIsi').value.trim(), siapa = akaun(); if (b.disabled) return;
+  $('suratRalat').textContent = '';
+  if (!isi) { $('suratRalat').textContent = k('Suratnya masih kosong.'); $('suratIsi').focus(); return; }
+  b.disabled = $('suratIsi').readOnly = true; b.textContent = k('Tunggu sebentar\u2026');
+  try { await titipSurat(isi); if (akaun() === siapa) { $('suratIsi').value = ''; $('suratBorang').hidden = true; $('suratSiap').hidden = false; $('suratLagi').focus({ preventScroll: true }); } }
+  catch (x) { if (akaun() === siapa) $('suratRalat').textContent = k(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); }
+  finally { b.disabled = $('suratIsi').readOnly = false; b.textContent = k('Terbangkan surat'); }
+};
+
 // ---------- Sambutan selepas log masuk: hanya nama yang muncul ----------
 let sambutJalan = false;
 function sambutPulang(nama, { logo, tajuk, huruf }) {
@@ -897,20 +914,20 @@ const SALAM = [[['Duduklah sebentar.', 'Jauh juga kita berjalan.']],
   [['Ada penat', 'yang tidak hilang oleh tidur.', 'Ada sunyi', 'yang tidak reda oleh ramai.'], ['Kita mencari ke sana, ke sini,', 'sedang Dia lebih dekat', 'daripada urat leher kita sendiri.']],
   [['Mungkin hati ini tidak rosak.', 'Ia cuma rindu', 'kepada Yang menciptakannya.'], ['Seperti burung pada waktu senja,', 'yang tahu arah pulang', 'walau langit kian gelap.']],
   [['Maka datanglah seadanya,', 'dengan langkah yang perlahan,', 'dengan doa yang belum pandai disusun.'], ['Pintu taubat masih terbuka.']]];
-let jamSalam = 0, salamKe = -1, salamTuju = 0, salamX = 0, siapTaip = null;
+let jamSalam = 0, salamKe = -1, salamX = 0, siapTaip = null;
 const salamAkhir = SALAM.length - 1, tenang = () => !S.animasi || matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paparSalam(n) {
   if (n === salamKe || !$('sIsi').children[n]) return;
-  salamKe = n; $('sIsi').children[n].classList.add('tampil');
+  salamKe = n; [...$('sIsi').children].forEach((e, j) => e.classList.toggle('kini', j === n)); $('sIsi').children[n].classList.add('tampil'); $('sIsi').children[n].scrollTop = 0;
   [...$('sTitik').children].forEach((e, j) => e.classList.toggle('kini', j === n));
   if (n === salamAkhir && !siapTaip) taipSalam();
 }
 // Baris terakhir ditaip selepas semua ayat surat timbul.
 function taipSalam() {
   const NAMA = 'pulanglah, hati', [nampak, kursor, belum] = $('sAkhir').children;
-  const tulis = j => { nampak.textContent = NAMA.slice(0, j); belum.textContent = NAMA.slice(j); kursor.classList.toggle('hilang', j >= NAMA.length); jamSalam = j < NAMA.length ? setTimeout(tulis, rentak(j) + (NAMA[j - 1] === ',' ? 380 : 0), j + 1) : 0; };
+  const tulis = j => { nampak.textContent = NAMA.slice(0, j); belum.textContent = NAMA.slice(j); kursor.classList.toggle('hilang', j >= NAMA.length); jamSalam = j < NAMA.length ? setTimeout(tulis, rentak(j) * 2.3 + (NAMA[j - 1] === ',' ? 800 : 0), j + 1) : 0; };
   siapTaip = () => { clearTimeout(jamSalam); tulis(NAMA.length); };
-  if (tenang()) siapTaip(); else jamSalam = setTimeout(tulis, SALAM[salamAkhir].flat().length * 550 + 900, 0);
+  if (tenang()) siapTaip(); else jamSalam = setTimeout(tulis, SALAM[salamAkhir].flat().length * 550 + 1500, 0);
 }
 function mulaSalam(nama) {
   $('sIsi').replaceChildren(...SALAM.map((rangkap, n) => {
@@ -922,27 +939,29 @@ function mulaSalam(nama) {
     return m;
   }));
   $('sTitik').replaceChildren(...SALAM.map(() => buat('i')));
-  salamKe = -1; salamTuju = 0; siapTaip = null; $('salam').showModal(); $('sIsi').scrollLeft = 0; paparSalam(0); $('sIsi').focus({ preventScroll: true });
+  salamKe = -1; siapTaip = null; $('salam').showModal(); paparSalam(0); $('sIsi').focus({ preventScroll: true });
 }
-function keSalam(n) { salamTuju = Math.max(0, Math.min(salamAkhir, n)); $('sIsi').scrollTo({ left: salamTuju * $('sIsi').clientWidth, behavior: tenang() ? 'auto' : 'smooth' }); }
+const keSalam = n => paparSalam(Math.max(0, Math.min(salamAkhir, n)));
 function terusSalam() {
-  if (salamTuju < salamAkhir) keSalam(salamTuju + 1);
+  if (salamKe < salamAkhir) keSalam(salamKe + 1);
   // Ketikan pertama di muka akhir menyiapkan tulisan; yang berikutnya menutup surat.
   else if (siapTaip && jamSalam) { $('sIsi').children[salamAkhir].classList.add('semua'); siapTaip(); }
-  else if (salamKe === salamAkhir) $('salam').close();
+  else $('salam').close();
 }
-$('sIsi').onscroll = () => { const x = $('sIsi').scrollLeft / $('sIsi').clientWidth, n = Math.round(x); paparSalam(n); if (Math.abs(x - n) < .02) salamTuju = n; };
-addEventListener('resize', () => { if ($('salam').open) $('sIsi').scrollLeft = salamTuju * $('sIsi').clientWidth; });
 $('salam').onpointerdown = e => { salamX = e.clientX; };
-// Sentuhan slide sendiri; tetikus diseret dikira di sini.
-$('salam').onclick = e => { if (e.target === $('sLangkau')) { $('salam').close(); return; } if (e.detail && e.clientX - salamX > 45) keSalam(salamTuju - 1); else terusSalam(); };
-let sentuhX = null;
-$('salam').addEventListener('touchstart', e => { sentuhX = salamKe === salamAkhir && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-$('salam').addEventListener('touchend', e => { if (sentuhX !== null && sentuhX - e.changedTouches[0].clientX > 60) terusSalam(); sentuhX = null; }, { passive: true });
+// Leret ke kiri atau kanan juga menukar muka, dengan jari atau tetikus.
+$('salam').onclick = e => { if (e.target === $('sLangkau')) { $('salam').close(); return; } if (e.detail && e.clientX - salamX > 45) keSalam(salamKe - 1); else terusSalam(); };
+let sentuhS = null;
+$('salam').addEventListener('touchstart', e => { sentuhS = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+$('salam').addEventListener('touchend', e => {
+  if (!sentuhS) return; const x = e.changedTouches[0].clientX - sentuhS.clientX, y = e.changedTouches[0].clientY - sentuhS.clientY; sentuhS = null;
+  // Klik yang menyusul leretan dihalang supaya muka tidak bertukar dua kali.
+  if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y)) { if (e.cancelable) e.preventDefault(); if (x > 0) keSalam(salamKe - 1); else terusSalam(); }
+});
 $('salam').onkeydown = e => {
   e.stopPropagation(); if (e.target === $('sLangkau') || !['ArrowRight', 'ArrowLeft', 'Enter', ' '].includes(e.key)) return;
   e.preventDefault(); if (e.repeat) return;
-  if (e.key === 'ArrowLeft') keSalam(salamTuju - 1); else if (e.key !== 'ArrowRight' || salamTuju < salamAkhir) terusSalam();
+  if (e.key === 'ArrowLeft') keSalam(salamKe - 1); else if (e.key !== 'ArrowRight' || salamKe < salamAkhir) terusSalam();
 };
 $('salam').onclose = () => { clearTimeout(jamSalam); jamSalam = 0; if (!$('tetapan').hidden) history.back(); };
 // ---------- Pasang di skrin utama ----------

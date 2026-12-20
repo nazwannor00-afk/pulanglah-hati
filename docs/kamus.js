@@ -79,8 +79,6 @@ Buku|Book|Buku
 Buku gelap|Dark book|Buku gelap
 Auto main surah seterusnya|Autoplay next surah|Putar surah berikutnya otomatis
 Sambung sendiri bila surah tamat|Continues when a surah ends|Lanjut sendiri saat surah selesai
-Basmalah sebelum surah|Basmalah before each surah|Basmalah sebelum surah
-Kecuali At-Taubah|Except At-Tawbah|Kecuali At-Taubah
 Papar terjemahan|Show translation|Tampilkan terjemahan
 Dalam paparan senarai ayat|In the verse list view|Dalam tampilan daftar ayat
 Penanda|Bookmarks|Penanda
@@ -194,6 +192,21 @@ Akaun ini telah dimatikan.|This account has been disabled.|Akun ini telah dinona
 Tiada internet. Semak sambungan dan cuba lagi.|No internet. Check your connection and try again.|Tidak ada internet. Periksa koneksi dan coba lagi.
 Isi username dahulu.|Enter a username first.|Isi username dulu.
 Isi kata laluan dahulu.|Enter your password first.|Isi kata sandi dulu.
+Titipkan surat|Leave a letter|Titipkan surat
+Untuk dia yang membina rumah kecil ini|For the one who built this little home|Untuk dia yang membangun rumah kecil ini
+Kepada yang membina,|To the one who built this,|Kepada yang membangun,
+Rumah kecil ini belum sempurna.|This little home is not finished yet.|Rumah kecil ini belum sempurna.
+Kalau ada lantai yang berderit,|If a floorboard creaks,|Kalau ada lantai yang berderit,
+atau jendela yang kamu rindukan,|or there is a window you long for,|atau jendela yang kamu rindukan,
+titipkan ceritanya di sini.|leave its story here.|titipkan ceritanya di sini.
+Tulislah, tak perlu tergesa|Write, there is no hurry|Tulislah, tak perlu tergesa
+Daripada|From|Dari
+Terbangkan surat|Let it fly|Terbangkan surat
+Nama, emel dan surat ini dihantar kepada penyunting app, dan kekal walaupun akaun dipadam.|Your name, email and this letter are sent to the app's editor, and are kept even if your account is deleted.|Nama, email dan surat ini dikirim kepada penyunting aplikasi, dan tetap tersimpan walaupun akun dihapus.
+Suratnya masih kosong.|The letter is still empty.|Suratnya masih kosong.
+Surat kamu sudah terbang.|Your letter has flown.|Surat kamu sudah terbang.
+Terima kasih kerana sudi menulis.|Thank you for writing.|Terima kasih sudah mau menulis.
+Tulis lagi|Write another|Tulis lagi
 Tunggu sebentar…|One moment…|Tunggu sebentar…
 Tidak berjaya. Cuba lagi sebentar.|That did not work. Try again shortly.|Tidak berhasil. Coba lagi sebentar.
 Dengan mendaftar, kamu setuju kami simpan username, emel, tarikh daftar dan log masuk terakhir, serta penanda, halaman terakhir dan tetapan kamu. Ia digunakan untuk akaun dan penyamaan antara peranti sahaja. Penyunting app boleh melihat data ini, kecuali kata laluan. Kamu boleh padam akaun bila-bila masa dalam Tetapan.|By signing up, you agree that we store your username, email, sign-up date and last login, plus your bookmarks, last page and settings. They are used only for your account and for syncing between devices. The app's editor can see this data, except your password. You can delete your account any time in Settings.|Dengan mendaftar, kamu setuju kami menyimpan username, email, tanggal daftar dan login terakhir, serta penanda, halaman terakhir, dan pengaturan kamu. Data ini hanya digunakan untuk akun dan sinkronisasi antarperangkat. Penyunting aplikasi dapat melihat data ini, kecuali kata sandi. Kamu bisa menghapus akun kapan saja di Pengaturan.
