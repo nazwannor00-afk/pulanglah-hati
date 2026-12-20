@@ -786,11 +786,18 @@ const RALAT = {
   INVALID_EMAIL: 'Semak semula alamat emel.', WEAK_PASSWORD: 'Kata laluan perlu sekurang-kurangnya 8 aksara.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Terlalu banyak percubaan. Cuba sebentar lagi.', USER_DISABLED: 'Akaun ini telah dimatikan.', TIADA_INTERNET: 'Tiada internet. Semak sambungan dan cuba lagi.',
 };
 let mod = 'masuk';
+function nampak(ya) {
+  const i = $('aKata'), a = i.selectionStart, z = i.selectionEnd;
+  i.type = ya ? 'text' : 'password'; $('aNampak').textContent = k(ya ? 'Sembunyi' : 'Tunjuk');
+  if (document.activeElement === i) i.setSelectionRange(a, z);
+}
+$('aNampak').onpointerdown = e => e.preventDefault(); // Papan kekunci telefon kekal terbuka.
+$('aNampak').onclick = () => nampak($('aKata').type === 'password');
 function rupaAkaun(m) {
   mod = m; const [tajuk, hantar, tukar] = MOD[m];
   $('aTajuk').textContent = k(tajuk); $('aHantar').textContent = k(hantar); $('aTukar').textContent = k(tukar); $('aTukar').hidden = !tukar;
   $('aNamaBaris').hidden = $('aNotis').hidden = m !== 'daftar'; $('aEmelBaris').hidden = m === 'padam'; $('aKataBaris').hidden = m === 'lupa'; $('aLupa').hidden = m !== 'masuk';
-  $('aKata').autocomplete = m === 'daftar' ? 'new-password' : 'current-password'; $('aKata').placeholder = m === 'daftar' ? k('Sekurang-kurangnya 8 aksara') : ''; $('aKata').value = ''; $('aNotis').open = false;
+  $('aKata').autocomplete = m === 'daftar' ? 'new-password' : 'current-password'; $('aKata').placeholder = m === 'daftar' ? k('Sekurang-kurangnya 8 aksara') : ''; $('aKata').value = ''; nampak(false); $('aNotis').open = false;
   $('aInfo').textContent = m === 'lupa' ? k('Kami hantar pautan ke emel kamu untuk buat kata laluan baharu.') : m === 'padam' ? k('Akaun dan semua data di dalamnya akan dipadam dan tidak boleh dikembalikan. Penanda pada peranti ini kekal. Masukkan kata laluan untuk teruskan.') : '';
   $('aInfo').hidden = !$('aInfo').textContent; $('aRalat').textContent = '';
 }
@@ -832,7 +839,7 @@ $('aBorang').onsubmit = async e => {
       if (S.pemilik && S.pemilik !== a.uid) kosongkan();
       S.pemilik = a.uid; simpan(); samaSekarang();
     }
-    $('aKata').value = ''; paparAkaun();
+    $('aKata').value = ''; nampak(false); paparAkaun();
     if (!akaun()) { kunciApp(); return; }
     bukaKunci(); if (m === 'daftar') mulaSalam(nama);
   } catch (x) { salah(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); if (mod === m) $('aKata').value = m === 'daftar' ? kata : ''; }

@@ -245,6 +245,13 @@ dialog h2 { font-size: 19px; padding-bottom: 8px; overflow-wrap: anywhere; }
 #aBahasa button { min-height: 44px; padding: 0 10px; border-radius: 8px; color: var(--kelabu); font-size: 13px; }
 #aBahasa [aria-pressed=true] { color: var(--tulis); }
 #app:has(#akaun.wajib) :is(#bukaTetapan, nav, main, #pemain) { visibility: hidden; }
+#aKataBaris { position: relative; }
+#akaun #aKata { padding-right: 88px; }
+#akaun.wajib #aKata { padding-right: 74px; }
+#aKata::placeholder { font-size: 14px; }
+#aKata::-ms-reveal { display: none; }
+#aNampak { position: absolute; right: 16px; bottom: 15px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--kelabu); font-size: 14px; }
+.wajib #aNampak { right: 0; bottom: 0; padding-right: 0; }
 #akaun ::placeholder { color: var(--kelabu); opacity: 1; }
 #akaun .butang { width: 100%; min-height: 50px; margin-top: 8px; }
 #akaun .butang:disabled { opacity: .5; }
