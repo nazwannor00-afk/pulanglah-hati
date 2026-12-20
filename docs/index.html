@@ -32,6 +32,7 @@
   <nav class="tab" role="tablist">
     <button role="tab" id="tabQuran" aria-controls="halQuran">Al-Quran</button>
     <button role="tab" id="tabBekalan" aria-controls="halBekalan" data-teks="Bekalan"></button>
+    <button role="tab" id="tabTanda" aria-controls="halTanda" data-teks="Penanda"></button>
   </nav>
 
   <main>
@@ -40,7 +41,7 @@
         <label class="cari"><svg viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5 15 15"/></svg><input id="cari" type="search" autocomplete="off" enterkeyhint="search" data-petunjuk="Cari surah, maksud atau nombor"></label>
         <select id="qari" data-label="Qari"></select>
       </div>
-      <button id="kadTanda" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15.5 11.2-6.9 1.1 3.9 7-3.1 1.6-3.8-7.1L4 20.6z"/></svg><span><b data-teks="Sambung dari penanda"></b><small id="kadTandaInfo"></small></span></button>
+      <button id="kadTanda" class="pergi" hidden></button>
       <p id="mesej" class="mesej" role="status"></p>
       <ul id="senarai"></ul>
     </section>
@@ -55,6 +56,12 @@
         <button class="ikon" id="bukaLatar" data-label="Tukar latar"><svg viewBox="0 0 24 24"><path class="g" d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M15.5 8.5h.01"/></svg></button>
         <button class="ikon" id="bukaSimpan" data-label="Simpan atau kongsi"><svg viewBox="0 0 24 24"><path class="g" d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button>
       </div>
+    </section>
+
+    <section id="halTanda" role="tabpanel" aria-labelledby="tabTanda" hidden>
+      <p id="tandaKosong" class="mesej" data-teks="Buat penanda untuk setiap bacaan: Ramadan, khatam tahunan, bacaan anak atau surah pilihan."></p>
+      <ul id="senaraiTanda"></ul>
+      <button class="butang" id="tambahTanda" data-teks="Tambah penanda"></button>
     </section>
   </main>
 
@@ -75,7 +82,7 @@
     <div id="muka">
       <div id="kertas" tabindex="-1">
         <div class="kepalaMuka" aria-hidden="true"><span id="mSurah"></span><span id="mJuz"></span></div>
-        <div id="bingkai"><div id="barisan" aria-hidden="true"></div><button id="penanda" hidden><svg viewBox="0 0 24 24"><path d="M4 2l15.5 11.2-6.9 1.1 3.9 7-3.1 1.6-3.8-7.1L4 20.6z"/></svg></button></div>
+        <div id="bingkai"><div id="barisan" aria-hidden="true"></div></div>
         <div class="kakiMuka" aria-hidden="true"><span id="mNombor"></span></div>
       </div>
       <p id="mMesej" class="mesej" role="status"></p>
@@ -94,6 +101,21 @@
       <label class="baris"><span data-teks="Tukar ayat setiap"></span><select id="tempoh"></select></label>
       <p class="kecil" data-teks="Seret garisan untuk susun. Matikan suis jika tidak mahu ayat itu."></p>
       <ul id="senaraiAyat"></ul>
+    </div>
+  </div>
+
+  <div class="lapis" id="ubahTanda" hidden role="dialog" aria-labelledby="uTajuk">
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="uTajuk"></h2></div>
+    <div class="isiLapis">
+      <div class="kotak medanTanda">
+        <label for="uNama" data-teks="Nama"></label><input id="uNama" type="text" maxlength="30" autocomplete="off" enterkeyhint="done">
+        <div id="uCadangan"></div>
+      </div>
+      <div class="kotak medanTanda"><b id="uBentukTajuk" data-teks="Bentuk"></b><div id="uBentuk" role="group" aria-labelledby="uBentukTajuk"></div></div>
+      <div class="kotak medanTanda"><b id="uWarnaTajuk" data-teks="Warna"></b><div id="uWarna" role="group" aria-labelledby="uWarnaTajuk"></div></div>
+      <div class="kotak" id="uMulaBaris"><label class="baris"><span><b data-teks="Mula di surah"></b><small data-teks="Boleh diseret kemudian"></small></span><select id="uMula"></select></label></div>
+      <button class="butang" id="uSimpan" data-teks="Simpan"></button>
+      <button id="uBuang" data-teks="Buang penanda"></button>
     </div>
   </div>
 

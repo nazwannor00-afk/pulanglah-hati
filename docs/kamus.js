@@ -61,7 +61,41 @@ Basmalah sebelum surah|Basmalah before each surah|Basmalah sebelum surah
 Kecuali At-Taubah|Except At-Tawbah|Kecuali At-Taubah
 Papar terjemahan|Show translation|Tampilkan terjemahan
 Dalam paparan senarai ayat|In the verse list view|Dalam tampilan daftar ayat
-Penanda|Bookmark|Penanda
+Penanda|Bookmarks|Penanda
+Penanda saya|My bookmark|Penanda saya
+Tambah penanda|Add bookmark|Tambah penanda
+Ubah penanda|Edit bookmark|Ubah penanda
+Ya, buang penanda|Yes, remove it|Ya, hapus penanda
+Batal|Cancel|Batal
+Buat penanda untuk setiap bacaan: Ramadan, khatam tahunan, bacaan anak atau surah pilihan.|Make a bookmark for each reading: Ramadan, yearly khatam, a child's reading or favourite surahs.|Buat penanda untuk setiap bacaan: Ramadan, khatam tahunan, bacaan anak atau surah pilihan.
+Ramadan|Ramadan|Ramadan
+Khatam tahunan|Yearly khatam|Khatam tahunan
+Bacaan anak|Child's reading|Bacaan anak
+Surah pilihan|Favourite surah|Surah pilihan
+Nama|Name|Nama
+Bentuk|Shape|Bentuk
+Warna|Colour|Warna
+Mula di surah|Start at surah|Mulai di surah
+Boleh diseret kemudian|You can drag it later|Bisa diseret nanti
+Simpan|Save|Simpan
+Kursor|Cursor|Kursor
+Jari|Finger|Jari
+Reben|Ribbon|Pita
+Pin|Pin|Pin
+Bintang|Star|Bintang
+Bulan|Moon|Bulan
+Pelita|Lantern|Pelita
+Hati|Heart|Hati
+Burung|Bird|Burung
+Kucing|Cat|Kucing
+Warna tema|Theme colour|Warna tema
+Merah|Red|Merah
+Jingga|Orange|Jingga
+Hijau|Green|Hijau
+Biru|Blue|Biru
+Ungu|Purple|Ungu
+Merah jambu|Pink|Merah muda
+Dakwat|Ink|Tinta
 Sambung dari penanda|Continue from bookmark|Lanjut dari penanda
 halaman|page|halaman
 Halaman|Page|Halaman
