@@ -147,17 +147,18 @@
   </div>
 
   <div class="lapis" id="akaun" hidden role="dialog" aria-labelledby="aTajuk">
-    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="aTajuk"></h2></div>
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><svg id="aLogo" viewBox="15 10 212 148" aria-hidden="true"><defs><linearGradient id="aSuria" x2="0" y2="1"><stop stop-color="#F6B36B"/><stop offset="1" stop-color="#E4784F"/></linearGradient></defs><circle cx="124" cy="84" r="72" fill="url(#aSuria)"/><path d="M15,46 C45,40 90,45 112,83 C155,80 205,95 211,139 C195,103 145,99 101,103 C94,75 60,54 15,46 Z"/></svg><h2 id="aTajuk"></h2></div>
     <form class="isiLapis" id="aBorang" novalidate>
       <p class="kecil" id="aInfo" role="status"></p>
       <div class="kotak medanTanda" id="aNamaBaris"><label for="aNama">Username</label><input id="aNama" name="nickname" type="text" maxlength="30" autocomplete="nickname"></div>
       <div class="kotak medanTanda" id="aEmelBaris"><label for="aEmel" data-teks="Emel"></label><input id="aEmel" name="email" type="email" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div class="kotak medanTanda" id="aKataBaris"><label for="aKata" data-teks="Kata laluan"></label><input id="aKata" name="password" type="password" maxlength="200"></div>
       <p id="aRalat" role="alert"></p>
-      <p class="kecil" id="aNotis" data-teks="Dengan mendaftar, kamu setuju kami simpan username, emel, tarikh daftar dan log masuk terakhir, serta penanda, halaman terakhir dan tetapan kamu. Ia digunakan untuk akaun dan penyamaan antara peranti sahaja. Penyunting app boleh melihat data ini, kecuali kata laluan. Kamu boleh padam akaun bila-bila masa dalam Tetapan."></p>
       <button class="butang" id="aHantar" type="submit"></button>
+      <details class="kecil" id="aNotis"><summary><span data-teks="Username, emel dan penanda kamu disimpan dan boleh dilihat oleh penyunting app. Kata laluan tidak."></span> <u data-teks="Butiran"></u></summary><p data-teks="Dengan mendaftar, kamu setuju kami simpan username, emel, tarikh daftar dan log masuk terakhir, serta penanda, halaman terakhir dan tetapan kamu. Ia digunakan untuk akaun dan penyamaan antara peranti sahaja. Penyunting app boleh melihat data ini, kecuali kata laluan. Kamu boleh padam akaun bila-bila masa dalam Tetapan."></p></details>
       <button type="button" class="pautan" id="aTukar"></button>
       <button type="button" class="pautan" id="aLupa" data-teks="Lupa kata laluan?"></button>
+      <div id="aBahasa"><button type="button" data-bahasa="ms" lang="ms">Melayu</button><button type="button" data-bahasa="en" lang="en">English</button><button type="button" data-bahasa="id" lang="id">Indonesia</button></div>
     </form>
   </div>
 

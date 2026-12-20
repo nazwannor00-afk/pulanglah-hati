@@ -219,6 +219,32 @@ dialog h2 { font-size: 19px; padding-bottom: 8px; overflow-wrap: anywhere; }
 /* Akaun */
 #akaun { z-index: 6; }
 #akaun input { padding: 0 14px; }
+/* Belum log masuk: borang mengisi ruang di bawah tajuk app dan tidak boleh ditutup. */
+#akaun.wajib { padding-top: 0; }
+#akaun.wajib [data-tutup] { display: none; }
+#aLogo { display: none; }
+#akaun.wajib .kepala { display: block; padding: max(24px, 7vh) 20px 18px; }
+.wajib #aLogo { display: block; width: 46px; height: 32px; margin: 0 0 18px -3px; overflow: visible; fill: var(--tulis); }
+.wajib #aTajuk { font-size: 29px; font-weight: 400; font-style: italic; line-height: 1.35; }
+.wajib #aBorang { scrollbar-width: none; }
+.wajib #aBorang::-webkit-scrollbar { display: none; }
+.wajib .medanTanda { margin-bottom: 18px; padding: 0; background: none; border-radius: 0; }
+.wajib .medanTanda > label { padding: 0; font-size: 13px; font-weight: 400; color: var(--kelabu); }
+#akaun.wajib input { min-height: 42px; padding: 0; border: 0; border-bottom: 1px solid var(--garis); border-radius: 0; background: none; outline: none; transition: border-color .2s, box-shadow .2s; }
+#akaun.wajib input:focus { border-color: var(--tulis); box-shadow: 0 1px var(--tulis); }
+#akaun.wajib input:-webkit-autofill { -webkit-text-fill-color: var(--tulis); transition: background-color 99999s; }
+#akaun.wajib .butang { margin-top: 12px; }
+#aNotis { padding: 12px 0 0; line-height: 1.5; }
+#aNotis summary { list-style: none; cursor: pointer; }
+#aNotis summary::-webkit-details-marker { display: none; }
+#aNotis p { margin: 8px 0 0; }
+.wajib .pautan { width: auto; min-height: 44px; margin-top: 6px; color: var(--tulis); font-weight: 400; text-align: left; }
+.wajib #aLupa { margin-top: -4px; color: var(--kelabu); }
+#aBahasa { display: none; }
+.wajib #aBahasa { display: flex; gap: 4px; margin: 14px 0 0 -10px; }
+#aBahasa button { min-height: 44px; padding: 0 10px; border-radius: 8px; color: var(--kelabu); font-size: 13px; }
+#aBahasa [aria-pressed=true] { color: var(--tulis); }
+#app:has(#akaun.wajib) #bukaTetapan { visibility: hidden; }
 #akaun ::placeholder { color: var(--kelabu); opacity: 1; }
 #akaun .butang { width: 100%; min-height: 50px; margin-top: 8px; }
 #akaun .butang:disabled { opacity: .5; }

@@ -38,10 +38,12 @@ const soalan = () => `words=true&word_fields=text_uthmani&translations=${TERJ[S.
 
 // ---------- Lapisan (baca, susun, tetapan): butang kembali pada fon menutupnya ----------
 function buka(id) { if (!$(id).hidden) return; $(id).hidden = false; history.pushState({ lapis: id }, ''); $(id).querySelector('[data-tutup]').focus({ preventScroll: true }); }
-function tutupAtas() { for (const id of ['akaun', 'ubahTanda', 'tetapan', 'susun', 'baca']) if (!$(id).hidden) { $(id).hidden = true; return id; } }
+const wajib = () => $('akaun').classList.contains('wajib');
+const lapisan = () => ['akaun', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
+function tutupAtas() { for (const id of lapisan()) { $(id).hidden = true; return id; } }
 addEventListener('popstate', () => { if ($('helaian').open) $('helaian').close(); tutupAtas(); if ($('salam').open) $('salam').close(); });
 document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = () => history.back());
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helaian').open && ['akaun', 'ubahTanda', 'tetapan', 'susun', 'baca'].some(i => !$(i).hidden)) history.back(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helaian').open && lapisan().length) history.back(); });
 if (history.state?.lapis) history.replaceState(null, '');
 
 // ---------- Senarai surah ----------
@@ -742,7 +744,7 @@ function samaSekarang() {
       // Sesuatu mungkin diubah semasa menghantar; gabung sekali lagi supaya ia tidak hilang.
       pakaiData(gabung(dataSama(), h)); capAwan = cap(h); masaSama = Date.now(); notaAkaun = 'Data sudah disamakan'; return true;
     } catch (e) {
-      if (sesiMati(e)) { lupakan(); notaAkaun = ''; if (e.kod === 'USER_NOT_FOUND') { S.pemilik = ''; simpan(); } }
+      if (sesiMati(e)) { lupakan(); notaAkaun = ''; if (e.kod === 'USER_NOT_FOUND') { S.pemilik = ''; simpan(); } kunciApp(); }
       else notaAkaun = e.kod === 'TIADA_INTERNET' ? 'Tiada internet. Akan disamakan kemudian.' : 'Belum dapat disamakan. Akan dicuba semula.';
       return false;
     } finally { sedangSama = null; paparAkaun(); if (notaAkaun === 'Data sudah disamakan') semakUbah(); }
@@ -772,11 +774,11 @@ async function logKeluar() {
   if (sedangSama) await sedangSama;
   // Pastikan semuanya sudah sampai ke akaun sebelum dibuang daripada peranti.
   if (!await samaSekarang()) { helaian(k('Belum log keluar'), [['Cuba lagi', logKeluar], ['Batal', () => {}]], k('Data terbaru belum sampai ke akaun. Semak internet supaya tiada penanda hilang.')); return; }
-  clearTimeout(jamSama); jamSama = 0; lupakan(); kosongkan(); simpan(); letakPenanda(); paparTanda(); paparAkaun();
+  clearTimeout(jamSama); jamSama = 0; lupakan(); kosongkan(); simpan(); letakPenanda(); paparTanda(); paparAkaun(); kunciApp();
 }
 
 const MOD = {
-  masuk: ['Log masuk', 'Log masuk', 'Belum ada akaun? Daftar', 'daftar'], daftar: ['Daftar akaun', 'Daftar', 'Sudah ada akaun? Log masuk', 'masuk'],
+  masuk: ['Selamat pulang', 'Log masuk', 'Belum ada akaun? Daftar', 'daftar'], daftar: ['Mari pulang', 'Daftar', 'Sudah ada akaun? Log masuk', 'masuk'],
   lupa: ['Lupa kata laluan', 'Hantar pautan', 'Kembali ke log masuk', 'masuk'], padam: ['Padam akaun', 'Padam akaun selamanya', '', ''],
 };
 const RALAT = {
@@ -788,11 +790,30 @@ function rupaAkaun(m) {
   mod = m; const [tajuk, hantar, tukar] = MOD[m];
   $('aTajuk').textContent = k(tajuk); $('aHantar').textContent = k(hantar); $('aTukar').textContent = k(tukar); $('aTukar').hidden = !tukar;
   $('aNamaBaris').hidden = $('aNotis').hidden = m !== 'daftar'; $('aEmelBaris').hidden = m === 'padam'; $('aKataBaris').hidden = m === 'lupa'; $('aLupa').hidden = m !== 'masuk';
-  $('aKata').autocomplete = m === 'daftar' ? 'new-password' : 'current-password'; $('aKata').placeholder = m === 'daftar' ? k('Sekurang-kurangnya 8 aksara') : ''; $('aKata').value = '';
+  $('aKata').autocomplete = m === 'daftar' ? 'new-password' : 'current-password'; $('aKata').placeholder = m === 'daftar' ? k('Sekurang-kurangnya 8 aksara') : ''; $('aKata').value = ''; $('aNotis').open = false;
   $('aInfo').textContent = m === 'lupa' ? k('Kami hantar pautan ke emel kamu untuk buat kata laluan baharu.') : m === 'padam' ? k('Akaun dan semua data di dalamnya akan dipadam dan tidak boleh dikembalikan. Penanda pada peranti ini kekal. Masukkan kata laluan untuk teruskan.') : '';
   $('aInfo').hidden = !$('aInfo').textContent; $('aRalat').textContent = '';
 }
 function bukaAkaun(m) { rupaAkaun(m); buka('akaun'); }
+// App hanya boleh digunakan selepas log masuk. Sesi diingat, jadi ini tidak memerlukan internet setiap kali dibuka.
+const belakang = ya => { for (const e of $('app').children) if (e.id !== 'akaun' && !['HEADER', 'DIALOG'].includes(e.tagName)) e.inert = ya; };
+function kunciApp() {
+  if (akaun() || wajib()) return;
+  if ($('helaian').open) $('helaian').close();
+  while (tutupAtas());
+  if (history.state?.lapis) history.replaceState(null, '');
+  if (P) henti();
+  const a = $('akaun'), h = document.querySelector('header');
+  a.classList.add('wajib'); a.style.top = h.offsetTop + h.offsetHeight + 'px'; a.hidden = false; belakang(true); rupaAkaun('masuk'); pilihBahasa();
+}
+function bukaKunci() { const a = $('akaun'); a.hidden = true; a.classList.remove('wajib'); a.style.top = ''; belakang(false); }
+const pilihBahasa = () => document.querySelectorAll('[data-bahasa]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bahasa === S.bahasa));
+document.querySelectorAll('[data-bahasa]').forEach(b => b.onclick = () => {
+  if ($('aHantar').disabled) return;
+  // Bahasa di skrin ini tidak dikira sebagai perubahan tetapan, supaya ia tidak menindih tetapan dalam akaun.
+  const masa = S.masaTetapan, kata = $('aKata').value;
+  $('bahasa').value = b.dataset.bahasa; $('bahasa').onchange(); S.masaTetapan = masa; simpan(); rupaAkaun(mod); $('aKata').value = kata; pilihBahasa();
+});
 $('aTukar').onclick = () => rupaAkaun(MOD[mod][3]); $('aLupa').onclick = () => rupaAkaun('lupa');
 $('aBorang').onsubmit = async e => {
   e.preventDefault(); if ($('aHantar').disabled) return;
@@ -812,8 +833,8 @@ $('aBorang').onsubmit = async e => {
       S.pemilik = a.uid; simpan(); samaSekarang();
     }
     $('aKata').value = ''; paparAkaun();
-    // Sambutan muncul selepas borang benar-benar tertutup.
-    if (!$('akaun').hidden) { if (m === 'daftar') addEventListener('popstate', () => mulaSalam(nama), { once: true }); history.back(); }
+    if (!akaun()) { kunciApp(); return; }
+    bukaKunci(); if (m === 'daftar') mulaSalam(nama);
   } catch (x) { salah(RALAT[x.kod] ?? 'Tidak berjaya. Cuba lagi sebentar.'); if (mod === m) $('aKata').value = m === 'daftar' ? kata : ''; }
   finally { $('aHantar').disabled = false; $('aHantar').textContent = k(MOD[mod][1]); }
 };
@@ -962,7 +983,7 @@ addEventListener('keydown', e => {
   e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) bukaSemula();
 }, true);
 
-paparTema(); paparBahasa(); paparHalaman(S.hal); muatSenarai(); intro(); samaSekarang();
+paparTema(); paparBahasa(); paparHalaman(S.hal); muatSenarai(); kunciApp(); intro(); samaSekarang();
 // Kanvas tidak menunggu fon sendiri; lukis semula selepas fon sedia.
 Promise.all(Object.values(FON).map((f, i) => document.fonts.load(`${i === 1 ? 'italic ' : ''}30px ${f}`, i ? 'a' : '\u0628'))).then(lukis, () => {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -153,6 +153,10 @@ Akaun|Account|Akun
 Emel|Email|Email
 Kata laluan|Password|Kata sandi
 Log masuk|Log in|Masuk
+Selamat pulang|Welcome home|Selamat pulang
+Mari pulang|Come home|Mari pulang
+Username, emel dan penanda kamu disimpan dan boleh dilihat oleh penyunting app. Kata laluan tidak.|Your username, email and bookmarks are stored and can be seen by the app's editor. Your password cannot.|Username, email dan penanda kamu disimpan dan dapat dilihat oleh penyunting aplikasi. Kata sandi tidak.
+Butiran|Details|Rincian
 Log keluar|Log out|Keluar dari akun
 Log keluar?|Log out?|Keluar dari akun?
 Daftar|Sign up|Daftar
