@@ -126,5 +126,46 @@ Terjemahan|Translation|Terjemahan
 Audio, teks dan terjemahan: Quran Foundation (quran.com)|Audio, text and translation: Quran Foundation (quran.com)|Audio, teks dan terjemahan: Quran Foundation (quran.com)
 Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com|Mushaf: layout and fonts by King Fahd Complex, via quran.com|Mushaf: tata letak dan font King Fahd Complex, melalui quran.com
 Penyunting: nzwnnr|Edited by nzwnnr|Penyunting: nzwnnr
+Sambung bacaan|Continue reading|Lanjut membaca
+Akaun|Account|Akun
+Emel|Email|Email
+Kata laluan|Password|Kata sandi
+Log masuk|Log in|Masuk
+Log keluar|Log out|Keluar dari akun
+Log keluar?|Log out?|Keluar dari akun?
+Daftar|Sign up|Daftar
+Daftar akaun|Create an account|Daftar akun
+Padam akaun|Delete account|Hapus akun
+Padam akaun selamanya|Delete account permanently|Hapus akun selamanya
+Log masuk supaya penanda sama di telefon dan laptop|Log in to keep your bookmarks the same on phone and laptop|Masuk agar penanda sama di ponsel dan laptop
+Menyamakan…|Syncing…|Menyinkronkan…
+Data sudah disamakan|Everything is synced|Data sudah disinkronkan
+Tiada internet. Akan disamakan kemudian.|No internet. Will sync later.|Tidak ada internet. Akan disinkronkan nanti.
+Belum dapat disamakan. Akan dicuba semula.|Could not sync yet. Will try again.|Belum dapat disinkronkan. Akan dicoba lagi.
+Penanda kekal dalam akaun, tetapi dibuang daripada peranti ini.|Your bookmarks stay in your account but are removed from this device.|Penanda tetap ada di akun, tetapi dihapus dari perangkat ini.
+Belum log keluar|Not logged out yet|Belum keluar dari akun
+Data terbaru belum sampai ke akaun. Semak internet supaya tiada penanda hilang.|Your latest data has not reached your account. Check your internet so no bookmark is lost.|Data terbaru belum sampai ke akun. Periksa internet agar tidak ada penanda yang hilang.
+Belum ada akaun? Daftar|No account yet? Sign up|Belum punya akun? Daftar
+Sudah ada akaun? Log masuk|Already have an account? Log in|Sudah punya akun? Masuk
+Lupa kata laluan|Forgot password|Lupa kata sandi
+Lupa kata laluan?|Forgot password?|Lupa kata sandi?
+Hantar pautan|Send link|Kirim tautan
+Kembali ke log masuk|Back to log in|Kembali ke halaman masuk
+Sekurang-kurangnya 8 aksara|At least 8 characters|Minimal 8 karakter
+Kami hantar pautan ke emel kamu untuk buat kata laluan baharu.|We will email you a link to set a new password.|Kami kirim tautan ke email kamu untuk membuat kata sandi baru.
+Jika emel itu berdaftar, pautan sudah dihantar. Semak juga folder spam.|If that email is registered, a link has been sent. Check your spam folder too.|Jika email itu terdaftar, tautan sudah dikirim. Periksa juga folder spam.
+Akaun dan semua data di dalamnya akan dipadam dan tidak boleh dikembalikan. Penanda pada peranti ini kekal. Masukkan kata laluan untuk teruskan.|Your account and all data in it will be deleted and cannot be recovered. Bookmarks on this device stay. Enter your password to continue.|Akun dan semua data di dalamnya akan dihapus dan tidak dapat dikembalikan. Penanda di perangkat ini tetap ada. Masukkan kata sandi untuk melanjutkan.
+Emel ini sudah didaftarkan. Cuba log masuk.|This email is already registered. Try logging in.|Email ini sudah terdaftar. Coba masuk.
+Emel atau kata laluan salah.|Wrong email or password.|Email atau kata sandi salah.
+Semak semula alamat emel.|Check the email address.|Periksa kembali alamat email.
+Kata laluan perlu sekurang-kurangnya 8 aksara.|The password needs at least 8 characters.|Kata sandi minimal 8 karakter.
+Terlalu banyak percubaan. Cuba sebentar lagi.|Too many attempts. Try again in a while.|Terlalu banyak percobaan. Coba lagi nanti.
+Akaun ini telah dimatikan.|This account has been disabled.|Akun ini telah dinonaktifkan.
+Tiada internet. Semak sambungan dan cuba lagi.|No internet. Check your connection and try again.|Tidak ada internet. Periksa koneksi dan coba lagi.
+Isi username dahulu.|Enter a username first.|Isi username dulu.
+Isi kata laluan dahulu.|Enter your password first.|Isi kata sandi dulu.
+Tunggu sebentar…|One moment…|Tunggu sebentar…
+Tidak berjaya. Cuba lagi sebentar.|That did not work. Try again shortly.|Tidak berhasil. Coba lagi sebentar.
+Dengan mendaftar, kamu setuju kami simpan username, emel, tarikh daftar dan log masuk terakhir, serta penanda, halaman terakhir dan tetapan kamu. Ia digunakan untuk akaun dan penyamaan antara peranti sahaja. Penyunting app boleh melihat data ini, kecuali kata laluan. Kamu boleh padam akaun bila-bila masa dalam Tetapan.|By signing up, you agree that we store your username, email, sign-up date and last login, plus your bookmarks, last page and settings. They are used only for your account and for syncing between devices. The app's editor can see this data, except your password. You can delete your account any time in Settings.|Dengan mendaftar, kamu setuju kami menyimpan username, email, tanggal daftar dan login terakhir, serta penanda, halaman terakhir, dan pengaturan kamu. Data ini hanya digunakan untuk akun dan sinkronisasi antarperangkat. Penyunting aplikasi dapat melihat data ini, kecuali kata sandi. Kamu bisa menghapus akun kapan saja di Pengaturan.
 `;
 export const KAMUS = new Map(BARIS.trim().split('\n').map(b => { const [ms, en, id] = b.split('|'); return [ms, { ms, en, id }]; }));

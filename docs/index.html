@@ -42,6 +42,7 @@
         <select id="qari" data-label="Qari"></select>
       </div>
       <button id="kadTanda" class="pergi" hidden></button>
+      <button id="kadAkhir" class="pergi" hidden><svg viewBox="0 0 24 24"><path class="g" d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/></svg><span></span></button>
       <p id="mesej" class="mesej" role="status"></p>
       <ul id="senarai"></ul>
     </section>
@@ -123,6 +124,7 @@
   <div class="lapis" id="tetapan" hidden role="dialog" aria-labelledby="tTajuk">
     <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="tTajuk" data-teks="Tetapan"></h2></div>
     <div class="isiLapis">
+      <div class="kotak" id="kotakAkaun"></div>
       <div class="kotak">
         <label class="baris"><span data-teks="Bahasa"></span><select id="bahasa"><option value="ms">Melayu</option><option value="en">English</option><option value="id">Indonesia</option></select></label>
         <label class="baris"><span data-teks="Tema"></span><select id="tema"><option value="buku" data-teks="Buku"></option><option value="gelap" data-teks="Gelap"></option></select></label>
@@ -142,6 +144,21 @@
       <p class="kecil" data-teks="Mushaf: susun atur dan fon King Fahd Complex, melalui quran.com"></p>
       <p class="kredit" data-teks="Penyunting: nzwnnr"></p>
     </div>
+  </div>
+
+  <div class="lapis" id="akaun" hidden role="dialog" aria-labelledby="aTajuk">
+    <div class="kepala"><button class="ikon" data-tutup data-label="Kembali"><svg viewBox="0 0 24 24"><path class="g" d="M15 5l-7 7 7 7"/></svg></button><h2 id="aTajuk"></h2></div>
+    <form class="isiLapis" id="aBorang" novalidate>
+      <p class="kecil" id="aInfo" role="status"></p>
+      <div class="kotak medanTanda" id="aNamaBaris"><label for="aNama">Username</label><input id="aNama" name="nickname" type="text" maxlength="30" autocomplete="nickname"></div>
+      <div class="kotak medanTanda" id="aEmelBaris"><label for="aEmel" data-teks="Emel"></label><input id="aEmel" name="email" type="email" maxlength="120" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+      <div class="kotak medanTanda" id="aKataBaris"><label for="aKata" data-teks="Kata laluan"></label><input id="aKata" name="password" type="password" maxlength="200"></div>
+      <p id="aRalat" role="alert"></p>
+      <p class="kecil" id="aNotis" data-teks="Dengan mendaftar, kamu setuju kami simpan username, emel, tarikh daftar dan log masuk terakhir, serta penanda, halaman terakhir dan tetapan kamu. Ia digunakan untuk akaun dan penyamaan antara peranti sahaja. Penyunting app boleh melihat data ini, kecuali kata laluan. Kamu boleh padam akaun bila-bila masa dalam Tetapan."></p>
+      <button class="butang" id="aHantar" type="submit"></button>
+      <button type="button" class="pautan" id="aTukar"></button>
+      <button type="button" class="pautan" id="aLupa" data-teks="Lupa kata laluan?"></button>
+    </form>
   </div>
 
   <dialog id="helaian"><h2 id="hTajuk"></h2><p id="hTeks"></p><div id="hPilihan"></div></dialog>

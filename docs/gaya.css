@@ -48,7 +48,7 @@ main section { flex: 1; min-width: 0; }
 .alat { position: sticky; top: 0; z-index: 2; display: grid; gap: 8px; padding: 12px 20px 8px; background: var(--muka); }
 .cari { position: relative; display: block; }
 .cari svg { position: absolute; left: 14px; top: 15px; width: 16px; fill: none; stroke: var(--kelabu); stroke-width: 1.8; stroke-linecap: round; }
-input[type=search], input[type=text], select { width: 100%; min-height: 46px; border: 1px solid transparent; border-radius: 12px; background-color: var(--medan); }
+input[type=search], input[type=text], input[type=email], input[type=password], select { width: 100%; min-height: 46px; border: 1px solid transparent; border-radius: 12px; background-color: var(--medan); }
 input[type=search] { padding: 0 12px 0 42px; -webkit-appearance: none; appearance: none; }
 input[type=search]::placeholder { color: var(--kelabu); opacity: 1; }
 select { padding: 0 38px 0 14px; -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
@@ -215,3 +215,19 @@ dialog h2 { font-size: 19px; padding-bottom: 8px; overflow-wrap: anywhere; }
 #tamat.siap small { opacity: 1; visibility: visible; transition: opacity .5s .3s; }
 #bukaSemula:focus-visible small { outline: 2px solid var(--aksen-teks); }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Akaun */
+#akaun { z-index: 6; }
+#akaun input { padding: 0 14px; }
+#akaun ::placeholder { color: var(--kelabu); opacity: 1; }
+#akaun .butang { width: 100%; min-height: 50px; margin-top: 8px; }
+#akaun .butang:disabled { opacity: .5; }
+.pautan { display: block; width: 100%; min-height: 46px; margin-top: 4px; color: var(--aksen-teks); font-weight: 700; }
+#aRalat { padding: 0 2px 6px; color: var(--aksen-teks); font-weight: 700; }
+#aRalat:empty, #aInfo:empty { display: none; }
+#kotakAkaun b, #kotakAkaun small { overflow-wrap: anywhere; }
+.duaButang { display: flex; border-top: 1px solid var(--pemisah); }
+.duaButang button { flex: 1; min-height: 48px; font-weight: 700; }
+.duaButang .amaran { color: var(--aksen-teks); }
+#kadAkhir { width: calc(100% - 40px); margin: 4px 20px 8px; background: var(--kad); }
+#kadAkhir svg { width: 24px; height: 24px; margin: 0 2px; color: var(--kelabu); }
