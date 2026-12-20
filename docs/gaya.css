@@ -205,6 +205,16 @@ dialog h2 { font-size: 19px; padding-bottom: 8px; overflow-wrap: anywhere; }
 #app > *:not(header), #bukaTetapan { transition: opacity .4s; }
 .intro #app > *:not(header), .intro #bukaTetapan { opacity: 0; pointer-events: none; }
 /* Keluar: satu ungkapan ditaip di tengah, kemudian menunggu ketikan. */
+/* Sambut kepulangan selepas log masuk. Semua kedudukan diukur dari tengah matahari. */
+#pulang { --y: 38%; position: fixed; inset: 0; z-index: 9; overflow: hidden; background: var(--muka); cursor: pointer; user-select: none; -webkit-user-select: none; }
+#pulangLogo { position: absolute; left: 50%; top: var(--y); width: 132px; height: 92px; margin: -46px 0 0 -68px; overflow: visible; fill: var(--tulis); }
+#pulangCahaya { position: absolute; left: 50%; top: var(--y); width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: radial-gradient(closest-side, #F6B36B66, #F6B36B26 45%, #F6B36B00); }
+.pulangBurung { position: absolute; left: 50%; top: var(--y); width: 40px; height: 21px; margin: -10px 0 0 -20px; overflow: visible; fill: var(--tulis); }
+.pulangBurung path { transform-origin: 113px 92px; }
+#pulang p { position: absolute; left: 0; right: 0; top: calc(var(--y) + 76px); margin: 0; padding: 0 28px; text-align: center; overflow-wrap: anywhere; }
+#pulang span { display: block; }
+#pulangSalam { font-size: 17px; color: var(--kelabu); }
+#pulangNama { margin-top: 2px; font-size: 31px; font-style: italic; line-height: 1.35; }
 #tamat { position: fixed; inset: 0; z-index: 10; background: var(--muka); }
 #bukaSemula { position: relative; display: block; width: 100%; height: 100%; outline: none; }
 #ungkapan { position: absolute; left: 0; right: 0; top: 42%; transform: translateY(-50%); font: 700 30px/1.3 var(--mesin); white-space: pre; }
