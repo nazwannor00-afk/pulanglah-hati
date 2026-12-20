@@ -728,9 +728,9 @@ async function terbangBurung() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) await b.animate([{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }], 900).finished;
     else {
       kepak(5, 300);
-      await b.animate(lengkung([[0, 0], [w * .1, 46], [w * .3, -h * .04], [tepi, -h * .4]], 1, .55, t => t ** 1.6), { duration: 1500, fill: 'forwards' }).finished;
+      await b.animate(lengkung([[0, 0], [w * .12, 8], [w * .3, -h * .2], [tepi, -h * .62]], 1, .7, t => t ** 1.6), { duration: 1500, fill: 'forwards' }).finished;
       await new Promise(r => setTimeout(r, 450)); kepak(3, 360);
-      await b.animate(lengkung([[-tepi, h * .06], [-w * .3, -h * .22], [-w * .1, -h * .12], [0, 0]], .55, 1, t => 1 - (1 - t) ** 1.9), { duration: 1800 }).finished;
+      await b.animate(lengkung([[-tepi, -h * .34], [-w * .3, -h * .44], [-w * .12, -h * .12], [0, 0]], .7, 1, t => 1 - (1 - t) ** 1.9), { duration: 1800 }).finished;
     }
   } catch {} finally { b.getAnimations().forEach(g => g.cancel()); terbang = false; }
 }

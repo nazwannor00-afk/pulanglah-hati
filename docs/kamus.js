@@ -158,7 +158,8 @@ Mari pulang|Come home|Mari pulang
 Username, emel dan penanda kamu disimpan dan boleh dilihat oleh penyunting app. Kata laluan tidak.|Your username, email and bookmarks are stored and can be seen by the app's editor. Your password cannot.|Username, email dan penanda kamu disimpan dan dapat dilihat oleh penyunting aplikasi. Kata sandi tidak.
 Butiran|Details|Rincian
 Tunjuk|Show|Tampilkan
-Burung|Bird|Burung
+Tiga jalan, satu arah pulang.|Three paths, one way home.|Tiga jalan, satu arah pulang.
+Hati kamu mahu mula dari mana?|Where would your heart like to begin?|Hati kamu ingin mulai dari mana?
 Sembunyi|Hide|Sembunyikan
 Log keluar|Log out|Keluar dari akun
 Log keluar?|Log out?|Keluar dari akun?
