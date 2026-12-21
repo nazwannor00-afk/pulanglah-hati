@@ -73,7 +73,7 @@ Tanpa latar (PNG telus)|No background (transparent PNG)|Tanpa latar (PNG transpa
 Gambar disimpan|Image saved|Gambar disimpan
 Tentang|About|Tentang
 Sumber, sokongan dan penyunting|Sources, support and editor|Sumber, dukungan dan penyunting
-Teman kecil untuk pulang.|A little companion for coming home.|Teman kecil untuk pulang.
+Rumah kecil untuk pulang.|A little home to come back to.|Rumah kecil untuk pulang.
 Sumber|Sources|Sumber
 Disokong oleh|Supported by|Didukung oleh
 Jadikan wallpaper|Set as wallpaper|Jadikan wallpaper
