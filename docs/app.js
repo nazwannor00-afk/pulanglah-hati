@@ -1,6 +1,6 @@
 import { PETIKAN } from './ayat.js';
 import { KAMUS } from './kamus.js';
-import { TEMA, FON, lukisKad, gambarKad } from './kad.js';
+import { TEMA, FON, lukisKad, gambarKad, gambarWallpaper } from './kad.js';
 import { JUMLAH, angkaArab, muatMuka, lukisMuka } from './mushaf.js';
 import { BENTUK, WARNA, ikonTanda } from './bentuk.js';
 import { akaun, daftar, masuk, lupa, padam, lupakan, samakan, gabung, cap, sesiMati, titipSurat, tukarNama, tukarKata } from './akaun.js';
@@ -39,7 +39,7 @@ const soalan = () => `words=true&word_fields=text_uthmani&translations=${TERJ[S.
 // ---------- Lapisan (baca, susun, tetapan): butang kembali pada fon menutupnya ----------
 function buka(id) { if (!$(id).hidden) return; $(id).hidden = false; history.pushState({ lapis: id }, ''); $(id).querySelector('[data-tutup]').focus({ preventScroll: true }); }
 const wajib = () => $('akaun').classList.contains('wajib');
-const lapisan = () => ['akaun', 'surat', 'profil', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
+const lapisan = () => ['akaun', 'surat', 'profil', 'tentang', 'ubahTanda', 'tetapan', 'susun', 'baca'].filter(id => !$(id).hidden && !(id === 'akaun' && wajib()));
 function tutupAtas() { for (const id of lapisan()) { $(id).hidden = true; return id; } }
 addEventListener('popstate', () => { if ($('helaian').open) $('helaian').close(); tutupAtas(); if ($('salam').open) $('salam').close(); });
 document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = () => history.back());
@@ -611,15 +611,27 @@ $('gambar').onchange = async () => {
     pilihLatar('sendiri');
   } catch { nota('Gambar tidak dapat dibuka'); } finally { URL.revokeObjectURL(url); }
 };
-async function simpanGambar(telus) {
-  const d = dataKini(); if (!d) return;
+// jenis: 'latar', 'telus' atau 'wallpaper'. Pulangkan true jika gambar sudah dikongsi atau dimuat turun.
+async function simpanGambar(jenis) {
+  const d = dataKini(); if (!d) return false;
   try {
-    const b = await gambarKad(d, telus ? null : latarKini()), nama = d.rujukan.replace(/:/g, '-') + (telus ? ' telus' : '') + '.png', f = new File([b], nama, { type: 'image/png' });
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') throw e; } return; }
-    const a = buat('a'); a.href = URL.createObjectURL(b); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); nota('Gambar disimpan');
-  } catch { nota('Gambar tidak dapat disimpan'); }
+    // Saiz wallpaper ikut skrin peranti dalam piksel sebenar, dihadkan supaya kanvas tidak terlalu besar.
+    const dpr = Math.min(3, devicePixelRatio || 1), s = Math.min(1, 3000 / (Math.max(screen.width, screen.height) * dpr));
+    const b = jenis === 'wallpaper' ? await gambarWallpaper(d, latarKini(), Math.round(screen.width * dpr * s), Math.round(screen.height * dpr * s)) : await gambarKad(d, jenis === 'telus' ? null : latarKini());
+    const nama = (jenis === 'wallpaper' ? 'wallpaper ' : '') + d.rujukan.replace(/:/g, '-') + (jenis === 'telus' ? ' telus' : '') + '.png', f = new File([b], nama, { type: 'image/png' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') throw e; return false; } return true; }
+    const a = buat('a'); a.href = URL.createObjectURL(b); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); nota('Gambar disimpan'); return true;
+  } catch { nota('Gambar tidak dapat disimpan'); return false; }
 }
-$('bukaSimpan').onclick = () => helaian('Simpan atau kongsi', [['Dengan latar', () => simpanGambar(false)], ['Tanpa latar (PNG telus)', () => simpanGambar(true)]]);
+// Cara memasang wallpaper berbeza ikut peranti, jadi tunjuk langkah yang sesuai selepas gambar disimpan.
+function caraWallpaper() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  return ios ? 'Pilih \u201cSave Image\u201d. Kemudian buka Photos, pilih gambar ini, tekan Kongsi dan \u201cUse as Wallpaper\u201d.'
+    : /Android/.test(ua) ? 'Simpan gambar ini. Kemudian buka Galeri, pilih gambar, tekan menu tiga titik dan \u201cTetapkan sebagai kertas dinding\u201d.'
+    : 'Gambar sudah dimuat turun. Buka gambar itu dan tetapkan sebagai latar desktop.';
+}
+async function jadikanWallpaper() { if (await simpanGambar('wallpaper')) helaian('Jadikan wallpaper', [['Faham', () => {}]], k(caraWallpaper())); }
+$('bukaSimpan').onclick = () => helaian('Simpan atau kongsi', [['Jadikan wallpaper', jadikanWallpaper], ['Dengan latar', () => simpanGambar('latar')], ['Tanpa latar (PNG telus)', () => simpanGambar('telus')]]);
 
 // ---------- Susun ayat ----------
 function labelSusun() {
@@ -898,6 +910,7 @@ $('aBorang').onsubmit = async e => {
 // ---------- Surat kepada pembangun ----------
 // Draf kekal sehingga dihantar, log keluar, atau halaman dimuat semula.
 function suratBaharu() { $('suratBorang').hidden = false; $('suratSiap').hidden = true; $('suratRalat').textContent = ''; const a = akaun(); $('suratDari').textContent = a ? `${k('Daripada')}, ${a.nama || a.emel}` : ''; }
+$('bukaTentang').onclick = () => buka('tentang');
 $('bukaSurat').onclick = () => { if (!$('suratHantar').disabled) suratBaharu(); buka('surat'); };
 $('suratLagi').onclick = () => { suratBaharu(); $('suratIsi').focus(); };
 $('suratBorang').onsubmit = async e => {

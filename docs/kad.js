@@ -66,27 +66,28 @@ function susun(c, l, hadTinggi, asas, data) {
   }
 }
 // latar: 'kertas', nama pemandangan, gambar, atau null untuk telus.
-export function lukisKad(c, l, t, data, latar, mesej = '') {
+// zon: [atas, bawah] sebagai pecahan tinggi, tempat ayat diletakkan (untuk wallpaper); tanpa zon, ayat di tengah dan kertas berbingkai.
+export function lukisKad(c, l, t, data, latar, mesej = '', zon = null) {
   c.clearRect(0, 0, l, t);
   const kertas = latar === 'kertas';
   if (kertas) {
     const g = c.createLinearGradient(0, 0, 0, t); g.addColorStop(0, '#FCFAF5'); g.addColorStop(1, '#F8E9E0');
     c.fillStyle = g; c.fillRect(0, 0, l, t);
-    const m = Math.min(l, t) * .035; c.strokeStyle = '#23211E55'; c.lineWidth = Math.max(1, l / 900); c.strokeRect(m, m, l - 2 * m, t - 2 * m);
+    const m = Math.min(l, t) * .035; c.strokeStyle = '#23211E55'; c.lineWidth = Math.max(1, l / 900); if (!zon) c.strokeRect(m, m, l - 2 * m, t - 2 * m);
   } else if (latar) {
     const g = typeof latar === 'string' ? pemandangan(latar) : latar, s = Math.max(l / g.width, t / g.height);
     c.drawImage(g, (l - g.width * s) / 2, (t - g.height * s) / 2, g.width * s, g.height * s);
     c.fillStyle = 'rgba(0,0,0,.36)'; c.fillRect(0, 0, l, t);
   }
-  const ink = kertas ? '35,33,30' : '255,255,255', asas = Math.min(t * .1, l * .088);
+  const ink = kertas ? '35,33,30' : '255,255,255', asas = zon ? l * .078 : Math.min(t * .1, l * .088);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   if (!data) {
     c.font = `${Math.max(14, asas * .5)}px ${FON.ter}`; c.fillStyle = `rgba(${ink},.85)`; c.direction = 'ltr';
     const b = bahagi(c, mesej, l * .8); b.forEach((x, i) => c.fillText(x, l / 2, t / 2 + (i - (b.length - 1) / 2) * asas * .75)); return;
   }
-  const z = susun(c, l, t * (kertas ? .84 : .88), asas, data);
+  const z = susun(c, l, zon ? t * (zon[1] - zon[0]) : t * (kertas ? .84 : .88), asas, data);
   if (!kertas) { c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = z.u * .3; c.shadowOffsetY = z.u * .04; }
-  let y = (t - z.tinggi) / 2;
+  let y = zon ? t * (zon[0] + zon[1]) / 2 - z.tinggi / 2 : (t - z.tinggi) / 2;
   c.font = `${z.u}px ${FON.arab}`; c.direction = 'rtl'; c.fillStyle = `rgb(${ink})`;
   for (const b of z.arab) { c.fillText(b, l / 2, y + z.h.arab / 2); y += z.h.arab; }
   y += z.h.atas; c.fillStyle = `rgba(${ink},.78)`; c.fillRect(l * .465, y, l * .07, Math.max(1, l / 600)); y += z.h.bawah;
@@ -100,5 +101,11 @@ export function gambarKad(data, latar) {
   const c = k.getContext('2d');
   if (!latar) k.height = Math.ceil(susun(c, 1080, 4000, 1080 * .088, data).tinggi + 90);
   lukisKad(c, k.width, k.height, data, latar);
+  return new Promise((ya, tidak) => k.toBlob(b => b ? ya(b) : tidak(new Error('kanvas')), 'image/png'));
+}
+// Wallpaper ikut saiz skrin. Pada skrin menegak, ayat di bawah jam skrin kunci dan di atas butang bawah.
+export function gambarWallpaper(data, latar, l, t) {
+  const k = document.createElement('canvas'); k.width = l; k.height = t;
+  lukisKad(k.getContext('2d'), l, t, data, latar || 'kertas', '', t > l * 1.2 ? [.4, .86] : [.2, .8]);
   return new Promise((ya, tidak) => k.toBlob(b => b ? ya(b) : tidak(new Error('kanvas')), 'image/png'));
 }

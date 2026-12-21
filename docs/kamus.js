@@ -71,6 +71,16 @@ Simpan atau kongsi|Save or share|Simpan atau bagikan
 Dengan latar|With background|Dengan latar
 Tanpa latar (PNG telus)|No background (transparent PNG)|Tanpa latar (PNG transparan)
 Gambar disimpan|Image saved|Gambar disimpan
+Tentang|About|Tentang
+Sumber, sokongan dan penyunting|Sources, support and editor|Sumber, dukungan dan penyunting
+Teman kecil untuk pulang.|A little companion for coming home.|Teman kecil untuk pulang.
+Sumber|Sources|Sumber
+Disokong oleh|Supported by|Didukung oleh
+Jadikan wallpaper|Set as wallpaper|Jadikan wallpaper
+Faham|Got it|Mengerti
+Pilih “Save Image”. Kemudian buka Photos, pilih gambar ini, tekan Kongsi dan “Use as Wallpaper”.|Choose “Save Image”. Then open Photos, select this image, tap Share and “Use as Wallpaper”.|Pilih “Save Image”. Lalu buka Photos, pilih gambar ini, ketuk Bagikan dan “Use as Wallpaper”.
+Simpan gambar ini. Kemudian buka Galeri, pilih gambar, tekan menu tiga titik dan “Tetapkan sebagai kertas dinding”.|Save this image. Then open Gallery, select it, tap the three-dot menu and “Set as wallpaper”.|Simpan gambar ini. Lalu buka Galeri, pilih gambar, ketuk menu tiga titik dan “Jadikan wallpaper”.
+Gambar sudah dimuat turun. Buka gambar itu dan tetapkan sebagai latar desktop.|The image has been downloaded. Open it and set it as your desktop background.|Gambar sudah diunduh. Buka gambar itu dan jadikan latar desktop.
 Gambar tidak dapat disimpan|Could not save the image|Gambar tidak dapat disimpan
 Ayat tidak dapat dimuatkan. Semak internet.|Could not load the verse. Check your internet.|Ayat tidak dapat dimuat. Periksa internet.
 Bahasa|Language|Bahasa

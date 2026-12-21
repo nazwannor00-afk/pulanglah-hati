@@ -368,3 +368,17 @@ button.baris .g { fill: none; stroke: currentColor; stroke-width: 2; stroke-line
 #sTitik i.kini { background: var(--tulis); }
 @media (max-height: 620px) { #salam { padding-top: calc(44px + env(safe-area-inset-top)); } #sLogo { margin-bottom: 14px; } #sIsi p { margin-bottom: 1em; font-size: 18px; line-height: 1.6; } #sIsi h2 { font-size: 26px; } #sAkhir { font-size: 25px; } }
 @keyframes timbul { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Tentang: sumber, sokongan dan penyunting */
+#tentang { z-index: 6; }
+#ttApp { text-align: center; padding: 14px 0 4px; }
+#ttApp svg { width: 86px; height: 60px; }
+#ttApp path { fill: var(--tulis); }
+#ttApp b { display: block; margin-top: 10px; font: 700 22px var(--mesin); }
+#ttApp p { margin-top: 4px; font-size: 13px; font-style: italic; color: var(--kelabu); }
+.ttKepala { margin: 22px 4px 8px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--kelabu); }
+#tentang .ttSumber { padding: 0 16px; }
+#tentang .ttSumber .kecil { padding: 12px 0; text-align: left; line-height: 1.45; }
+#tentang .ttSumber .kecil + .kecil { border-top: 1px solid var(--pemisah); }
+.ttSokong { display: flex; justify-content: center; padding: 14px 16px; }
+.logoPS { width: 116px; height: 50px; background: var(--tulis); -webkit-mask: url(ikon/projek-sunnah.png) center / contain no-repeat; mask: url(ikon/projek-sunnah.png) center / contain no-repeat; }
