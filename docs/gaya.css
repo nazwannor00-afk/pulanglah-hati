@@ -159,7 +159,17 @@ input[role=switch]:checked { background: radial-gradient(circle at calc(100% - 1
 .pergi .ikonTanda, .tandaPilih .ikonTanda { width: 28px; height: 28px; }
 #kadTanda { width: calc(100% - 40px); margin: 4px 20px 8px; background: var(--kad); }
 #halTanda { overflow-y: auto; overscroll-behavior: contain; padding: 14px 20px 24px; }
-#senaraiTanda li { display: flex; align-items: center; margin-bottom: 10px; padding-right: 6px; border-radius: 14px; background: var(--kad); }
+/* Leret ke kiri untuk buang: .geser bergerak, .latarBuang merah di bawahnya */
+#senaraiTanda li { position: relative; overflow: hidden; margin-bottom: 10px; border-radius: 14px; background: #B03A2E; transition: height .22s ease, margin .22s ease, opacity .22s ease; }
+#senaraiTanda .latarBuang { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 22px; color: #fff; font-weight: 700; font-size: 15px; }
+#senaraiTanda .latarBuang svg { width: 20px; height: 20px; transition: transform .15s; }
+#senaraiTanda li.cukup .latarBuang svg { transform: scale(1.25); }
+#senaraiTanda .geser { position: relative; display: flex; align-items: center; padding-right: 6px; border-radius: 14px; background: var(--kad); touch-action: pan-y; transition: transform .25s ease; }
+#senaraiTanda .geser.seret { transition: none; }
+#senaraiTanda li.keluar { opacity: 0; margin-bottom: 0; }
+#rotiTanda { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; gap: 14px; max-width: 88%; transform: translateX(-50%); padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--aksen); color: var(--atas-aksen); font-size: 14px; white-space: nowrap; }
+#rotiTanda[hidden] { display: none; }
+#rotiTanda button { padding: 6px 10px; border-radius: 8px; color: inherit; font-weight: 700; text-decoration: underline; }
 #senaraiTanda .pergi { flex: 1; min-height: 68px; }
 #senaraiTanda .ikon { color: var(--kelabu); }
 #tambahTanda, #uSimpan { display: block; width: 100%; min-height: 50px; }

@@ -96,6 +96,9 @@ Penanda saya|My bookmark|Penanda saya
 Tambah penanda|Add bookmark|Tambah penanda
 Ubah penanda|Edit bookmark|Ubah penanda
 Ya, buang penanda|Yes, remove it|Ya, hapus penanda
+Buang|Remove|Hapus
+Penanda dibuang|Bookmark removed|Penanda dihapus
+Buat asal|Undo|Urungkan
 Batal|Cancel|Batal
 Buat penanda untuk setiap bacaan: Ramadan, khatam tahunan, bacaan anak atau surah pilihan.|Make a bookmark for each reading: Ramadan, yearly khatam, a child's reading or favourite surahs.|Buat penanda untuk setiap bacaan: Ramadan, khatam tahunan, bacaan anak atau surah pilihan.
 Ramadan|Ramadan|Ramadan

@@ -339,12 +339,52 @@ function paparTanda() {
   if (h) { $('kadAkhir').lastElementChild.replaceChildren(buat('b', '', k('Sambung bacaan')), buat('small', '', namaSurah(h.surah) + ' \u00b7 ' + k('halaman') + ' ' + h.hal)); $('kadAkhir').onclick = () => { S.paparan = 'mushaf'; M.ikut = false; M.surah = h.surah; buka('baca'); paparBacaan(); bukaMuka(h.hal); }; }
   $('tandaKosong').hidden = S.tanda.length > 0;
   $('senaraiTanda').replaceChildren(...S.tanda.map(t => {
-    const li = buat('li'), b = buat('button', 'pergi'), u = buat('button', 'ikon');
-    b.append(...barisTanda(t)); b.onclick = () => bukaPenanda(t);
-    u.innerHTML = '<svg viewBox="0 0 24 24"><path class="g" d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/></svg>'; u.title = k('Ubah penanda'); u.setAttribute('aria-label', `${k('Ubah penanda')}: ${namaTanda(t)}`); u.onclick = () => borangTanda(t);
-    li.append(b, u); return li;
+    const li = buat('li'), g = buat('div', 'geser'), b = buat('button', 'pergi'), u = buat('button', 'ikon'), latar = buat('div', 'latarBuang');
+    b.append(...barisTanda(t)); b.onclick = () => { if (Date.now() - (li.seret ?? 0) > 400) bukaPenanda(t); };
+    u.innerHTML = '<svg viewBox="0 0 24 24"><path class="g" d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/></svg>'; u.title = k('Ubah penanda'); u.setAttribute('aria-label', `${k('Ubah penanda')}: ${namaTanda(t)}`); u.onclick = () => { if (Date.now() - (li.seret ?? 0) > 400) borangTanda(t); };
+    latar.setAttribute('aria-hidden', 'true');
+    latar.innerHTML = '<svg viewBox="0 0 24 24"><path class="g" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    latar.append(k('Buang'));
+    g.append(b, u); li.append(latar, g); leretBuang(li, g, t); return li;
   }));
 }
+// Leret penanda ke kiri melepasi 40% lebar untuk buang terus; "Buat asal" muncul beberapa saat.
+function leretBuang(li, g, t) {
+  let x0 = 0, y0 = 0, dx = 0, id = null, aktif = false, mula = false;
+  const ambang = () => li.offsetWidth * .4;
+  const reset = () => { g.classList.remove('seret'); g.style.transform = ''; li.classList.remove('cukup'); };
+  g.addEventListener('pointerdown', e => { if (e.button || id !== null) return; x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; aktif = true; mula = false; });
+  g.addEventListener('pointermove', e => {
+    if (!aktif || e.pointerId !== id) return;
+    const ax = e.clientX - x0, ay = e.clientY - y0;
+    if (!mula) {
+      if (Math.abs(ay) > 10 && Math.abs(ay) > Math.abs(ax)) { aktif = false; id = null; return; }
+      if (ax > -10) return;
+      mula = true; g.setPointerCapture(id); g.classList.add('seret');
+    }
+    dx = Math.min(0, ax); g.style.transform = `translateX(${dx}px)`; li.classList.toggle('cukup', -dx > ambang());
+  });
+  const habis = e => {
+    if (e.pointerId !== id) return; id = null;
+    if (!aktif || !mula) { aktif = false; return; }
+    aktif = false; li.seret = Date.now(); g.classList.remove('seret');
+    if (e.type === 'pointerup' && -dx > ambang()) {
+      g.style.transform = 'translateX(-100%)'; li.style.height = li.offsetHeight + 'px';
+      requestAnimationFrame(() => { li.classList.add('keluar'); li.style.height = '0px'; });
+      setTimeout(() => buangTerus(t), 230);
+    } else reset();
+  };
+  g.addEventListener('pointerup', habis); g.addEventListener('pointercancel', habis);
+}
+let jamBuang = 0, batalBuang = null;
+function buangTerus(t) {
+  const i = S.tanda.indexOf(t); if (i < 0) return;
+  S.tanda.splice(i, 1); S.buang[t.id] = Date.now(); segarTanda();
+  batalBuang = () => { delete S.buang[t.id]; t.masa = Date.now() + 1; S.tanda.splice(Math.min(i, S.tanda.length), 0, t); segarTanda(); };
+  $('rotiTanda').hidden = false; clearTimeout(jamBuang);
+  jamBuang = setTimeout(() => { $('rotiTanda').hidden = true; batalBuang = null; }, 5000);
+}
+$('batalBuang').onclick = () => { clearTimeout(jamBuang); $('rotiTanda').hidden = true; const f = batalBuang; batalBuang = null; f?.(); };
 // Nama ditaip pengguna, jadi tidak diterjemah.
 function helaianTanda(t, pilihan) { helaian('', pilihan, infoTanda(t)); $('hTajuk').textContent = namaTanda(t); }
 function segarTanda() { simpan(); letakPenanda(); paparTanda(); }
