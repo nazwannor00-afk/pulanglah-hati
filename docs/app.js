@@ -349,32 +349,40 @@ function paparTanda() {
   }));
 }
 // Leret penanda ke kiri melepasi 40% lebar untuk buang terus; "Buat asal" muncul beberapa saat.
+// Jari guna event sentuhan (Safari iOS membatalkan event pointer sebaik tatal bermula); tetikus guna event pointer.
 function leretBuang(li, g, t) {
-  let x0 = 0, y0 = 0, dx = 0, id = null, aktif = false, mula = false;
+  let x0 = 0, y0 = 0, dx = 0, aktif = false, mula = false;
   const ambang = () => li.offsetWidth * .4;
-  const reset = () => { g.classList.remove('seret'); g.style.transform = ''; li.classList.remove('cukup'); };
-  g.addEventListener('pointerdown', e => { if (e.button || id !== null) return; x0 = e.clientX; y0 = e.clientY; dx = 0; id = e.pointerId; aktif = true; mula = false; });
-  g.addEventListener('pointermove', e => {
-    if (!aktif || e.pointerId !== id) return;
-    const ax = e.clientX - x0, ay = e.clientY - y0;
+  const turun = (x, y) => { x0 = x; y0 = y; dx = 0; aktif = true; mula = false; };
+  // Pulangkan true jika leretan mendatar sedang berjalan (tatal perlu dihalang).
+  const gerak = (x, y) => {
+    if (!aktif) return false;
+    const ax = x - x0, ay = y - y0;
     if (!mula) {
-      if (Math.abs(ay) > 10 && Math.abs(ay) > Math.abs(ax)) { aktif = false; id = null; return; }
-      if (ax > -10) return;
-      mula = true; g.setPointerCapture(id); g.classList.add('seret');
+      if (Math.abs(ay) > 8 && Math.abs(ay) > Math.abs(ax)) { aktif = false; return false; }
+      if (ax > -8 || Math.abs(ax) < Math.abs(ay)) return false;
+      mula = true; g.classList.add('seret');
     }
-    dx = Math.min(0, ax); g.style.transform = `translateX(${dx}px)`; li.classList.toggle('cukup', -dx > ambang());
-  });
-  const habis = e => {
-    if (e.pointerId !== id) return; id = null;
-    if (!aktif || !mula) { aktif = false; return; }
-    aktif = false; li.seret = Date.now(); g.classList.remove('seret');
-    if (e.type === 'pointerup' && -dx > ambang()) {
+    dx = Math.min(0, ax); g.style.transform = `translateX(${dx}px)`; li.classList.toggle('cukup', -dx > ambang()); return true;
+  };
+  const naik = lepas => {
+    if (!aktif) return; aktif = false; if (!mula) return;
+    li.seret = Date.now(); g.classList.remove('seret');
+    if (lepas && -dx > ambang()) {
       g.style.transform = 'translateX(-100%)'; li.style.height = li.offsetHeight + 'px';
       requestAnimationFrame(() => { li.classList.add('keluar'); li.style.height = '0px'; });
       setTimeout(() => buangTerus(t), 230);
-    } else reset();
+    } else { g.style.transform = ''; li.classList.remove('cukup'); }
   };
-  g.addEventListener('pointerup', habis); g.addEventListener('pointercancel', habis);
+  g.addEventListener('touchstart', e => { if (e.touches.length === 1) turun(e.touches[0].clientX, e.touches[0].clientY); else naik(false); }, { passive: true });
+  g.addEventListener('touchmove', e => { if (gerak(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+  g.addEventListener('touchend', e => { if (mula && e.cancelable) e.preventDefault(); naik(true); });
+  g.addEventListener('touchcancel', () => naik(false));
+  let id = null;
+  g.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button || id !== null) return; id = e.pointerId; turun(e.clientX, e.clientY); });
+  g.addEventListener('pointermove', e => { if (e.pointerId === id && gerak(e.clientX, e.clientY) && !g.hasPointerCapture(id)) g.setPointerCapture(id); });
+  g.addEventListener('pointerup', e => { if (e.pointerId === id) { id = null; naik(true); } });
+  g.addEventListener('pointercancel', e => { if (e.pointerId === id) { id = null; naik(false); } });
 }
 let jamBuang = 0, batalBuang = null;
 function buangTerus(t) {
