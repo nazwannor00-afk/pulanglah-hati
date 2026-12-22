@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
 
 // ---------- Tetapan ----------
-const S = { surah: 1, qari: 7, auto: true, bahasa: 'ms', terjemahan: true, animasi: true, hal: 'quran', tema: 'buku', latar: 'kertas', susunan: [], mati: [], kini: '', tukar: 0, tempoh: 1440, paparan: 'mushaf', penanda: null, tanda: [], buang: {}, akhir: null, masaTetapan: 0, pemilik: '' };
+const S = { surah: 1, qari: 7, auto: true, bahasa: 'ms', terjemahan: true, animasi: true, hal: 'quran', tema: 'buku', latar: 'g8', susunan: [], mati: [], kini: '', tukar: 0, tempoh: 1440, paparan: 'mushaf', penanda: null, tanda: [], buang: {}, akhir: null, masaTetapan: 0, pemilik: '' };
 try { const x = JSON.parse(localStorage.getItem('pulang')); for (const k in S) if (x && typeof x[k] === typeof S[k]) S[k] = x[k]; } catch {}
 if (!TERJ[S.bahasa]) S.bahasa = 'ms';
 // Tetapan yang ikut akaun; masa ditanda sendiri apabila salah satunya berubah.
@@ -606,16 +606,16 @@ const muatGambar = src => new Promise((ya, tidak) => { const g = new Image(); g.
 try { const g = localStorage.getItem('pulang-gambar'); if (g) muatGambar(g).then(x => { gambarSendiri = x; lukis(); }).catch(() => {}); } catch {}
 // Galeri wallpaper yang disertakan dengan app (latar/g1.jpg hingga g10.jpg, lakaran kecil k1.jpg hingga k10.jpg).
 const GALERI = ['Langit cerah', 'Payung Nabawi', 'Kubah', 'Bukit pastel', 'Kucing mengintai', 'Menara', 'Masjid Nabawi', 'Lorong menara', 'Kucing di tembok', 'Padang dan laut'];
-const gambarGaleri = {};
+const gambarGaleri = {}, LATAR_LALAI = 8;
 function galeri(n) {
   if (!gambarGaleri[n]) gambarGaleri[n] = muatGambar(`latar/g${n}.jpg`).then(g => { gambarGaleri[n] = g; lukis(); return g; }, () => { delete gambarGaleri[n]; });
   return gambarGaleri[n] instanceof Image ? gambarGaleri[n] : null;
 }
 function latarKini() {
-  if (S.latar === 'sendiri') return gambarSendiri ?? 'kertas';
-  if (/^g\d+$/.test(S.latar)) return galeri(+S.latar.slice(1)) ?? 'kertas';
-  if (S.latar === 'auto') return Object.keys(TEMA)[SEMUA.indexOf(S.kini) % 4];
-  return TEMA[S.latar] ? S.latar : 'kertas';
+  // Hanya galeri wallpaper dan gambar sendiri; pilihan lama (kertas, senja dan lain-lain) jatuh ke wallpaper lalai.
+  if (S.latar === 'sendiri' && gambarSendiri) return gambarSendiri;
+  const n = /^g\d+$/.test(S.latar) && +S.latar.slice(1) <= GALERI.length ? +S.latar.slice(1) : LATAR_LALAI;
+  return galeri(n) ?? 'kertas';
 }
 const dataKini = () => { const d = teksAyat.get(S.kini + '|' + S.bahasa); return d && { ...d, rujukan: namaAyat(S.kini) }; };
 let notaHingga = 0;
@@ -654,13 +654,14 @@ function helaian(tajuk, pilihan, teks = '', grid = false) {
 }
 $('helaian').onclick = e => { if (e.target === $('helaian')) $('helaian').close(); };
 const pilihLatar = n => { S.latar = n; simpan(); lukis(); };
-$('bukaLatar').onclick = () => helaian('Tukar latar', [['kertas', 'Kertas'], ['auto', 'Bertukar sendiri'], ['senja', 'Senja'], ['subuh', 'Subuh'], ['hutan', 'Hutan'], ['malam', 'Malam']].map(([n, t]) => [t, () => pilihLatar(n), S.latar === n]).concat([['Galeri wallpaper', bukaGaleri, /^g\d+$/.test(S.latar)], ['Gambar sendiri', () => $('gambar').click(), S.latar === 'sendiri']]));
-function bukaGaleri() {
-  helaian('Galeri wallpaper', GALERI.map((nama, i) => {
+// Tukar latar terus membuka galeri wallpaper.
+$('bukaLatar').onclick = () => {
+  const kini = S.latar === 'sendiri' && gambarSendiri ? 'sendiri' : /^g\d+$/.test(S.latar) && +S.latar.slice(1) <= GALERI.length ? S.latar : 'g' + LATAR_LALAI;
+  helaian('Tukar latar', GALERI.map((nama, i) => {
     const img = buat('img'); img.src = `latar/k${i + 1}.jpg`; img.alt = ''; img.loading = 'lazy';
-    return [nama, () => { galeri(i + 1); pilihLatar('g' + (i + 1)); }, S.latar === 'g' + (i + 1), [img, buat('span', '', k(nama))]];
+    return [nama, () => { galeri(i + 1); pilihLatar('g' + (i + 1)); }, kini === 'g' + (i + 1), [img, buat('span', '', k(nama))]];
   }), '', true);
-}
+};
 $('gambar').onchange = async () => {
   const f = $('gambar').files[0]; $('gambar').value = ''; if (!f) return;
   const url = URL.createObjectURL(f);
@@ -765,7 +766,6 @@ $('bukaTetapan').onclick = () => buka('tetapan');
 $('tema').value = S.tema = S.tema === 'gelap' ? 'gelap' : 'buku';
 $('tema').onchange = () => {
   S.tema = $('tema').value;
-  if (S.tema === 'buku' && S.latar === 'auto') S.latar = 'kertas'; else if (S.tema === 'gelap' && S.latar === 'kertas') S.latar = 'auto';
   simpan(); paparTema(); lukis();
 };
 $('bahasa').value = S.bahasa;
