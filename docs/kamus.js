@@ -66,6 +66,17 @@ Subuh|Dawn|Subuh
 Hutan|Forest|Hutan
 Malam|Night|Malam
 Gambar sendiri|Your own photo|Gambar sendiri
+Galeri wallpaper|Wallpaper gallery|Galeri wallpaper
+Langit cerah|Clear sky|Langit cerah
+Payung Nabawi|Nabawi umbrellas|Payung Nabawi
+Kubah|Dome|Kubah
+Bukit pastel|Pastel hills|Bukit pastel
+Kucing mengintai|Peeking cat|Kucing mengintip
+Menara|Minaret|Menara
+Masjid Nabawi|Masjid Nabawi|Masjid Nabawi
+Lorong menara|Minaret walkway|Lorong menara
+Kucing di tembok|Cat on the wall|Kucing di tembok
+Padang dan laut|Meadow and sea|Padang dan laut
 Gambar tidak dapat dibuka|Could not open the photo|Gambar tidak dapat dibuka
 Simpan atau kongsi|Save or share|Simpan atau bagikan
 Dengan latar|With background|Dengan latar

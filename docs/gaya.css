@@ -206,6 +206,11 @@ dialog h2 { font-size: 19px; padding-bottom: 8px; overflow-wrap: anywhere; }
 #hPilihan { max-height: 60vh; overflow-y: auto; }
 #hPilihan button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; text-align: left; border-top: 1px solid var(--pemisah); }
 #hPilihan [aria-pressed=true] { color: var(--aksen-teks); font-weight: 700; }
+#hPilihan.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 6px; }
+#hPilihan.grid button { flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 0; padding: 0; border-top: 0; text-align: center; font-size: 12px; }
+#hPilihan.grid img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; border: 2px solid transparent; }
+#hPilihan.grid [aria-pressed=true] img { border-color: var(--aksen-teks); }
+#hPilihan.grid span { flex: none; }
 
 /* Burung dan matahari ikon, hanya semasa intro. Kedudukan diukur dari tengah burung. */
 #senja { position: fixed; width: 0; height: 0; pointer-events: none; }
