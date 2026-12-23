@@ -114,6 +114,7 @@ Ayat tidak dapat dimuatkan. Semak internet.|Could not load the verse. Check your
 Bahasa|Language|Bahasa
 Tema|Theme|Tema
 Buku|Book|Buku
+Buku lama|Old book|Buku lama
 Buku gelap|Dark book|Buku gelap
 Auto main surah seterusnya|Autoplay next surah|Putar surah berikutnya otomatis
 Sambung sendiri bila surah tamat|Continues when a surah ends|Lanjut sendiri saat surah selesai
