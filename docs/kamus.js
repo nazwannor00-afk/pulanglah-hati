@@ -67,6 +67,23 @@ Hutan|Forest|Hutan
 Malam|Night|Malam
 Gambar sendiri|Your own photo|Gambar sendiri
 Galeri wallpaper|Wallpaper gallery|Galeri wallpaper
+Tenang dan jelas|Calm and clear|Tenang dan jelas
+Sayu dan mendayu|Moving and melodious|Syahdu dan merdu
+Untuk belajar tajwid|For learning tajwid|Untuk belajar tajwid
+Laju, gaya imam Makkah|Brisk, Makkah imam style|Cepat, gaya imam Makkah
+Lain-lain|Others|Lainnya
+merdu, jelas, paling popular|sweet, clear, most popular|merdu, jelas, paling populer
+lembut dan tenang|gentle and calm|lembut dan tenang
+tenang dan lancar|calm and flowing|tenang dan lancar
+suara tinggi, jelas|high voice, clear|suara tinggi, jelas
+berlagu panjang, mendayu|long melodic, soulful|berirama panjang, syahdu
+sayu, penuh perasaan|tender, full of feeling|syahdu, penuh perasaan
+merdu dan menyentuh|melodious and touching|merdu dan menyentuh
+sangat perlahan, ada jeda untuk ikut|very slow, pauses to repeat after|sangat pelan, ada jeda untuk mengikuti
+perlahan, tajwid sangat tepat|slow, very precise tajwid|pelan, tajwid sangat tepat
+perlahan, sayu, tajwid tepat|slow, tender, precise tajwid|pelan, syahdu, tajwid tepat
+laju, suara tinggi|brisk, high voice|cepat, suara tinggi
+laju dan tegas|brisk and firm|cepat dan tegas
 Langit cerah|Clear sky|Langit cerah
 Payung Nabawi|Nabawi umbrellas|Payung Nabawi
 Kubah|Dome|Kubah

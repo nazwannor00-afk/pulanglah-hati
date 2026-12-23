@@ -22,6 +22,14 @@ const simpan = () => {
   try { localStorage.setItem('pulang', JSON.stringify(S)); } catch {} bilaSimpan?.();
 };
 const k = teks => KAMUS.get(teks)?.[S.bahasa] ?? teks;
+// Gaya bacaan qari (id quran.com): [kumpulan, sifat ringkas].
+const GAYA_KUMPULAN = [['Tenang dan jelas'], ['Sayu dan mendayu'], ['Untuk belajar tajwid'], ['Laju, gaya imam Makkah']];
+const GAYA_QARI = {
+  7: [0, 'merdu, jelas, paling popular'], 4: [0, 'lembut dan tenang'], 161: [0, 'tenang dan lancar'], 2: [0, 'suara tinggi, jelas'],
+  1: [1, 'berlagu panjang, mendayu'], 5: [1, 'sayu, penuh perasaan'], 97: [1, 'merdu dan menyentuh'],
+  12: [2, 'sangat perlahan, ada jeda untuk ikut'], 6: [2, 'perlahan, tajwid sangat tepat'], 9: [2, 'perlahan, sayu, tajwid tepat'],
+  3: [3, 'laju, suara tinggi'], 10: [3, 'laju dan tegas'],
+};
 
 async function ambil(laluan) {
   const r = await fetch(API + laluan);
@@ -59,7 +67,15 @@ async function muatSenarai() {
     surah = a.chapters.map(c => { const maksud = c.translated_name.name.trim(); return { no: c.id, nama: c.name_simple, arab: c.name_arabic, bil: c.verses_count, hal: c.pages[0], madinah: c.revelation_place.startsWith('mad'), maksud, kunci: ringkas(c.name_simple + ' ' + maksud) }; });
     // 168 (ulangan kanak-kanak) dan 173 (salinan penstriman) tidak sesuai untuk paparan ayat.
     const qari = b.reciters.filter(q => q.id !== 168 && q.id !== 173).sort((x, y) => x.name.localeCompare(y.name));
-    $('qari').replaceChildren(...qari.map(q => new Option(`${q.name.replace(/`/g, "'")} · ${q.style.name}`, q.id)));
+    // Dikumpul ikut gaya bacaan (semua qari di sini riwayat Hafs 'an 'Asim), dengan sifat ringkas dalam kurungan.
+    const kumpulan = GAYA_KUMPULAN.map(([nama]) => { const g = document.createElement('optgroup'); g.label = k(nama); return g; });
+    const lain = document.createElement('optgroup'); lain.label = k('Lain-lain');
+    for (const q of qari) {
+      const [i, sifat] = GAYA_QARI[q.id] ?? [-1, ''];
+      const o = new Option(`${q.name.replace(/`/g, "'")} · ${q.style.name}${sifat ? ` (${k(sifat)})` : ''}`, q.id);
+      (kumpulan[i] ?? lain).append(o);
+    }
+    $('qari').replaceChildren(...kumpulan.filter(g => g.children.length), ...(lain.children.length ? [lain] : []));
     if (!qari.some(q => q.id === S.qari)) S.qari = qari[0].id;
     $('qari').value = S.qari;
     $('mesej').textContent = '';
